@@ -87,7 +87,8 @@ Hospital_Admissions_Bed_Occupancy/
 │   ├── ER_Diagram.png
 │   ├── Star_Schema.png
 │   ├── Final_Project_Report.docx
-│   └── Project_14_Executive_Report.pdf
+│   ├── Project_14_Executive_Report.pdf
+│   └── Dataset_Proof_and_Metadata_Report.pdf
 ├── notebooks/
 │   └── hospital_analysis.ipynb
 ├── src/
