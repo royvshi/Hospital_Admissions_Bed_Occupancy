@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Activity,
+  ShoppingBag,
   BarChart3,
   CheckCircle2,
   Database,
@@ -8,14 +8,15 @@ import {
   Home,
   ShieldCheck,
 } from 'lucide-react';
+import { formatUsd } from '../utils/analyticsEngine';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Project Overview', icon: Home, group: 'Project' },
-  { id: 'dashboard', label: 'Live KPI Dashboard', icon: BarChart3, group: 'Analytics' },
-  { id: 'data', label: 'Data & Quality Audit', icon: ShieldCheck, group: 'Pipeline' },
-  { id: 'sql', label: 'SQL & Star Schema', icon: Database, group: 'Pipeline' },
-  { id: 'bi', label: 'Power BI, Excel & Python', icon: FileSpreadsheet, group: 'Tools' },
-  { id: 'validation', label: 'Testing & P20 Review', icon: CheckCircle2, group: 'Submission' },
+  { id: 'overview', label: 'Project Overview', icon: Home },
+  { id: 'dashboard', label: 'Live Sales Dashboard', icon: BarChart3 },
+  { id: 'data', label: 'Data & Quality Audit', icon: ShieldCheck },
+  { id: 'sql', label: 'SQL & Star Schema', icon: Database },
+  { id: 'bi', label: 'Power BI, Excel & Python', icon: FileSpreadsheet },
+  { id: 'validation', label: 'Automated Test Suite', icon: CheckCircle2 },
 ];
 
 export default function Sidebar({ activePage, onNavigate, summaryKpis }) {
@@ -23,11 +24,11 @@ export default function Sidebar({ activePage, onNavigate, summaryKpis }) {
     <aside className="sidebar">
       <div className="sidebar-brand">
         <div className="brand-icon">
-          <Activity size={20} />
+          <ShoppingBag size={20} />
         </div>
         <div>
-          <div className="brand-title">Hospital Analytics</div>
-          <div className="brand-sub">Project #14 | CY 2025</div>
+          <div className="brand-title">Retail Sales BI</div>
+          <div className="brand-sub">Royal Vshishtha | 2500321530161</div>
         </div>
       </div>
 
@@ -50,16 +51,16 @@ export default function Sidebar({ activePage, onNavigate, summaryKpis }) {
       </nav>
 
       <div className="sidebar-footer">
-        <strong>Verified CY 2025 Baseline</strong>
+        <strong>Verified Retail Baseline (USD)</strong>
         {summaryKpis ? (
           <div>
-            <div>Admissions: {summaryKpis.total_admissions.toLocaleString()}</div>
-            <div>ALOS: {summaryKpis.average_length_of_stay_days} days</div>
-            <div>Overall BOR: {summaryKpis.bed_occupancy_rate_pct}%</div>
-            <div>Active Beds: {summaryKpis.operational_beds} / {summaryKpis.total_physical_beds}</div>
+            <div>Orders: {Number(summaryKpis.total_transactions).toLocaleString()} Clean</div>
+            <div>Net Sales: {formatUsd(summaryKpis.total_net_sales, true)}</div>
+            <div>Profit: {formatUsd(summaryKpis.total_profit, true)} ({summaryKpis.profit_margin_pct}%)</div>
+            <div>Avg Order: {formatUsd(summaryKpis.avg_order_value)}</div>
           </div>
         ) : (
-          <div>Loading dataset metrics...</div>
+          <div>Loading retail metrics...</div>
         )}
       </div>
     </aside>

@@ -1,24 +1,12 @@
-issue,rule_applied,rows_affected,severity,table_name,treatment
-Primary key & whitespace validation,Trimmed strings and verified unique DEPTxx IDs,0,INFO,departments,Retained canonical department lookup table
-Bed inventory & status classification,"Validated unique bed_id, department_id FK, and Active vs Maintenance status",5,INFO,beds,"Verified 82 beds (77 Active, 5 Maintenance)"
-Exact duplicate patient records,Removed identical duplicate rows keeping first occurrence,8,MEDIUM,patients,Deduplicated and archived duplicate records in quarantined_patients.csv
-Missing or invalid patient_id primary key,Enforced non-null PAT-xxxx pattern; quarantined invalid rows,2,HIGH,patients,Moved invalid PK records to quarantined_patients.csv
-Unstandardized or missing gender values,Mapped variants (m/f/FEMALE/?/blank) to Male/Female/Other/Unknown,7,LOW,patients,Standardized categorical labels without dropping patients
-Missing blood_group values,Replaced empty blood_group with 'Unknown',5,LOW,patients,Preserved patient records with explicit Unknown label
-Missing or out-of-range patient age (<0 or >120),Imputed missing/invalid ages using median age within patient_category,7,MEDIUM,patients,Preserved valid patient_id records to maintain admission FK integrity
-Exact duplicate admission records,Removed identical duplicate rows keeping first occurrence,12,MEDIUM,admissions,Deduplicated and archived exact duplicates in quarantined_admissions.csv
-Missing or malformed admission_id primary key,Enforced non-null ADM-xxxxx format,2,HIGH,admissions,Quarantined rows without valid primary key
-Duplicate admission_id with conflicting field values,Retained first deterministic record per admission_id and quarantined conflicts,3,HIGH,admissions,Archived conflicting rows to quarantined_admissions.csv
-Inconsistent department_name casing/typos/whitespace,Standardized department_name against canonical departments master,110,LOW,admissions,Normalized department_name labels in place
-Unstandardized casing or missing admission_type,Normalized casing to Title Case; imputed blank values as 'Unknown',40,LOW,admissions,Normalized 36 labels and filled 4 missing types with 'Unknown'
-Non-ISO admission_date formatting (DD/MM/YYYY),Parsed DD/MM/YYYY and converted to ISO YYYY-MM-DD,8,LOW,admissions,Standardized valid dates to YYYY-MM-DD
-"Missing, unparseable, or out-of-period admission_date",Required valid date within 2025-01-01 to 2025-12-31,4,HIGH,admissions,Quarantined invalid admission_date records
-Invalid discharge_date string format,Rejected unparseable non-null discharge_date strings while preserving blank open stays,3,HIGH,admissions,Quarantined invalid discharge_date records
-Invalid date range (discharge_date < admission_date),Enforced discharge_date >= admission_date for completed stays,5,CRITICAL,admissions,Quarantined negative-LOS records
-Orphan patient_id foreign key,Verified patient_id exists in cleaned patients dimension,3,HIGH,admissions,Quarantined orphan admission records
-Invalid or Maintenance bed assignment,Verified bed_id exists in beds table with bed_status = 'Active',5,HIGH,admissions,Quarantined 3 unknown-bed and 2 maintenance-bed rows
-Bed-department relationship mismatch,Verified admission.department_id == bed.department_id,3,HIGH,admissions,Quarantined mismatched bed/department assignments
-Overlapping physical bed stays,"Enforced non-overlapping occupancy intervals [admission_date, occ_end_date] per bed_id",6,CRITICAL,admissions,Logged in overlap_audit.csv and quarantined conflicting records
-Overlapping patient stays across beds,Enforced non-overlapping stay intervals per patient_id,4,HIGH,admissions,Logged in overlap_audit.csv and quarantined conflicting records
-Missing discharge_date (Currently Admitted patients),Treated NULL discharge_date as valid open admission through 2025-12-31 (not an error),67,INFO,admissions,Retained with admission_status='Admitted' and occ_end_date='2025-12-31'
-Same-day discharge cases (admission_date == discharge_date),"Flagged is_same_day_discharge=1 and assigned los_days=1, bed_days=1",676,INFO,admissions,Retained with minimum 1 bed-day healthcare convention
+issue,rule_applied,rows_affected,severity,treatment
+Inconsistent Region labels (east/Sth/Nort/WEST),"Mapped aliases and casing to canonical North, South, East, West",159,LOW,Standardized labels in place
+Unstandardized Gender labels (M/F/male/FEMALE),Normalized abbreviations and casing to Male / Female,267,LOW,Standardized labels in place
+"Mixed Order_Date & Delivery_Date formats (DD/MM/YYYY, MM-DD-YYYY, DD-Mon-YYYY)",Parsed all 4 date formats deterministically and normalized to ISO YYYY-MM-DD,952,MEDIUM,Normalized 483 Order_Date and 469 Delivery_Date strings
+Duplicate Transaction_ID records (exact + format-variant),"Removed exact duplicates first, then deduplicated PK after normalizing dates/labels",84,HIGH,Archived 61 exact + 23 format-variant duplicates to quarantine
+Invalid delivery range (Delivery_Date < Order_Date),Enforced Delivery_Date >= Order_Date; quarantined negative delivery durations,15,CRITICAL,Quarantined records to quarantined_retail_records.csv
+Missing Delivery_Date (Pending / In-Transit orders),Retained valid orders with Delivery_Status='Pending / In Transit' and NULL Delivery_Days,105,INFO,Preserved sales totals while excluding pending orders from delivery SLA average
+Missing or out-of-range Discount (<0 or >=1),"Recovered exact discount algebraically via round(1 - Sales / (Quantity * Unit_Price), 2)",76,HIGH,Restored exact discount rate with 0.00 sales reconciliation error
+Missing or invalid customer Age (<0 or >100),Imputed missing/out-of-range ages using median Age within Customer_Segment,144,MEDIUM,Preserved valid transactions without dropping customer records
+Missing Customer Income & high-income outliers (>$300k),Imputed missing incomes using Customer_Segment median; retained high-income rows flagged for audit,254,LOW,Imputed 245 missing incomes; retained 9 legitimate upper-tier earners
+Missing Customer_Rating values,Imputed missing ratings with Product_Category median rating,420,LOW,Maintained complete 1.0–5.0 customer feedback series
+Missing Satisfaction_Level labels,Filled blank Satisfaction_Level values with 'Unknown',175,LOW,Standardized categorical labels

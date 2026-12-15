@@ -1,56 +1,79 @@
 import React from 'react';
-import { Activity, BedDouble, Calendar, Clock, Users, AlertTriangle } from 'lucide-react';
+import {
+  ArrowRight,
+  DollarSign,
+  PackageCheck,
+  TrendingUp,
+  Users,
+  ShoppingCart,
+} from 'lucide-react';
 import KpiCard from '../components/KpiCard';
+import { formatUsd } from '../utils/analyticsEngine';
+
+const BUSINESS_QUESTIONS = [
+  {
+    q: 'What is the overall net revenue, net profit, and operating margin across CY 2023-2024?',
+    a: 'Across 6,985 valid orders (21,026 units sold), Net Sales total $76,593,140.89 after $18,881,063.40 in discounts (20.0% avg discount), yielding $25,077,200.42 in Profit at a healthy 32.74% operating margin.',
+  },
+  {
+    q: 'Which product categories and top SKUs drive the majority of enterprise retail revenue?',
+    a: 'Electronics ($37.54M, 49.0% share) and Furniture ($26.05M, 34.0% share) combine for 83.0% of total Net Sales. LED Monitor ($7.86M across 402 orders) leads all 25 SKUs, followed by Wireless Mouse ($7.70M) and USB-C Hub ($7.52M).',
+  },
+  {
+    q: 'How do geographic regions perform on revenue share, average order value (AOV), and return rate?',
+    a: 'East leads Net Sales at $19.93M (26.0% share, highest AOV $11,325.10, lowest return rate 11.88%), closely followed by West ($19.73M, 25.8%) and South ($18.88M, 24.6%), while North trails slightly at $18.05M with the highest return rate (13.28%).',
+  },
+  {
+    q: 'Which months experience peak vs slow seasonal demand across the 24-month window?',
+    a: 'Monthly Net Sales peaked in October 2024 at $3,857,735.51 (314 orders, +21.14% MoM) and hit a seasonal trough in June 2024 at $2,322,091.44 (248 orders), showing strong Q4 retail replenishment momentum.',
+  },
+  {
+    q: 'How do delivery SLAs and return rates behave across fulfillment modes?',
+    a: 'Delivered orders average 5.65 days across 6,880 completed shipments (105 pending/in-transit). Same-Day shipping averages 5.77 days with a 12.68% return rate—exposing an urgent logistics SLA gap vs Standard (5.65d) and Express (5.63d).',
+  },
+];
 
 export default function OverviewPage({ kpis, onNavigate }) {
-  const s = kpis.summary_kpis;
-  const pk = kpis.peak_load_days;
-  const topDept = kpis.department_wise_occupancy[0];
+  const k = kpis.kpis;
+  const rec = kpis.data_reconciliation;
 
   return (
     <div>
       <div className="notice-banner">
-        <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+        <PackageCheck size={18} />
         <div>
-          <strong>Controlled Synthetic Dataset (Seed 42 | CY 2025):</strong> All 6,018 cleaned admissions, 82 physical beds (77 Active, 5 Maintenance), and 2,500 patient profiles are 100% synthetic records created for B.Tech 2nd-Year Data Analytics demonstration—zero real PII/PHI is used.
+          <strong>Retail Customer Sales Dataset Overview:</strong> Reconciled {rec.raw_rows.toLocaleString()} raw multi-format CSV records into {rec.clean_rows.toLocaleString()} valid Star Schema orders ({rec.quarantined_rows} quarantined; {rec.pending_deliveries} open pending shipments preserved). Prepared by <strong>Royal Vshishtha (Roll No: 2500321530161)</strong>, HCLTech Career Shaper.
         </div>
       </div>
 
       <div className="grid-kpi">
         <KpiCard
-          title="Total Admissions"
-          value={s.total_admissions.toLocaleString()}
-          subtitle={`${s.total_discharges.toLocaleString()} Discharged | ${s.currently_admitted_patients} Open`}
-          icon={Users}
-          accent="navy"
-        />
-        <KpiCard
-          title="Average Length of Stay"
-          value={`${s.average_length_of_stay_days} days`}
-          subtitle={`${s.same_day_discharges} Same-day stays (1 bed-day)`}
-          icon={Clock}
+          title="Total Net Sales"
+          value={formatUsd(k.total_net_sales, true)}
+          subtitle={`Gross: ${formatUsd(k.total_gross_sales, true)}`}
+          icon={DollarSign}
           accent="teal"
         />
         <KpiCard
-          title="Bed Occupancy Rate"
-          value={`${s.bed_occupancy_rate_pct}%`}
-          subtitle={`${s.total_bed_days.toLocaleString()} / ${s.total_available_bed_days.toLocaleString()} bed-days`}
-          icon={Activity}
+          title="Total Net Profit"
+          value={formatUsd(k.total_profit, true)}
+          subtitle={`Margin: ${k.profit_margin_pct}%`}
+          icon={TrendingUp}
           accent="blue"
         />
         <KpiCard
-          title="Available Beds (Dec 31)"
-          value={`${s.available_beds} / ${s.operational_beds}`}
-          subtitle={`${s.occupied_beds_snapshot} Occupied (${s.snapshot_occupancy_pct}%)`}
-          icon={BedDouble}
-          accent="amber"
+          title="Clean Transactions"
+          value={Number(k.total_transactions).toLocaleString()}
+          subtitle={`${Number(k.total_units_sold).toLocaleString()} total units sold`}
+          icon={ShoppingCart}
+          accent="navy"
         />
         <KpiCard
-          title="Peak-Load Days (≥85%)"
-          value={`${pk.peak_load_days_ge_85_pct} days`}
-          subtitle={`Max ${pk.peak_daily_bor_pct}% on ${pk.peak_date}`}
-          icon={Calendar}
-          accent="crimson"
+          title="Active Customers"
+          value={Number(k.distinct_customers).toLocaleString()}
+          subtitle={`Avg Order Value: ${formatUsd(k.avg_order_value)}`}
+          icon={Users}
+          accent="amber"
         />
       </div>
 
@@ -58,118 +81,60 @@ export default function OverviewPage({ kpis, onNavigate }) {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Problem Statement (Stage P1)</h2>
-              <p className="card-subtitle">Three-sentence executive problem definition</p>
+              <h2 className="card-title">Executive Problem Statement</h2>
+              <p className="card-subtitle">Retail omni-channel revenue, discounting & logistics analytics</p>
             </div>
             <button type="button" className="btn btn-primary" onClick={() => onNavigate('dashboard')}>
-              Open Live Dashboard
+              Open Live Dashboard <ArrowRight size={15} />
             </button>
           </div>
-          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.65 }}>
-            Hospitals frequently experience imbalances in bed allocation because patient admission volumes, department-level length of stay, and discharge patterns are tracked in fragmented records rather than a unified analytical system. Without accurate visibility into Average Length of Stay (ALOS), Bed Occupancy Rate (BOR), same-day discharges, open admissions, and peak-load periods, hospital administrators struggle to anticipate ward bottlenecks and allocate beds proactively. This project aims to design and build an end-to-end Hospital Admissions and Bed Occupancy Analytics solution using Python, Oracle SQL, Power BI, Excel, and Streamlit to transform raw admission logs into validated KPIs and interactive operational dashboards.
+          <p style={{ marginTop: 0, color: 'var(--text-secondary)', fontSize: '0.91rem' }}>
+            Retail managers lacked unified visibility into net profitability because multi-format date strings, 84 duplicate transaction entries, missing discount percentages, and 15 negative delivery durations distorted headline totals across regional stores.
+          </p>
+          <p style={{ marginBottom: 0, color: 'var(--text-secondary)', fontSize: '0.91rem' }}>
+            This end-to-end platform cleanses every record deterministically in Python, enforces relational integrity in an Oracle SQL Star Schema, validates 100% numeric parity via Pytest, and delivers interactive slice-and-dice KPI exploration in React, Streamlit, Power BI, and Excel.
           </p>
         </div>
 
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Four Measurable Project Objectives</h2>
-              <p className="card-subtitle">Core technical deliverables reconciled end-to-end</p>
+              <h2 className="card-title">Project Architecture & Stakeholders</h2>
+              <p className="card-subtitle">Academic deliverable by Royal Vshishtha | Roll No: 2500321530161</p>
             </div>
           </div>
-          <ul style={{ margin: 0, paddingLeft: '1.2rem', color: 'var(--text-secondary)', fontSize: '0.89rem', lineHeight: 1.65 }}>
-            <li><strong>Data Cleaning & Quality Auditing:</strong> Audit 100% of raw tables in Python without silent deletions; quarantine invalid dates/overlaps; manually verify 20 patient stays.</li>
-            <li><strong>Oracle SQL Star Schema:</strong> Build 4 dimensions & 1 fact table with 7 analytical SQL queries (JOIN, GROUP BY, CASE, LAG) and 4 views matching Python outputs.</li>
-            <li><strong>Standardized KPI Engine:</strong> Reconcile ALOS, BOR, bed-days, available beds, and peak-load days with 0.00% discrepancy across Python, SQL, Excel, and DAX.</li>
-            <li><strong>Multi-Platform Dashboards:</strong> Deliver interactive React, Streamlit, Excel Pivot/Slicer, and 3-page Power BI dashboards.</li>
+          <ul style={{ margin: 0, paddingLeft: '1.15rem', color: 'var(--text-secondary)', fontSize: '0.89rem', lineHeight: 1.7 }}>
+            <li><strong>Executive Leadership:</strong> Monitor $76.59M net revenue, $25.08M profit, and discount erosion ($18.88M).</li>
+            <li><strong>Category Merchandisers:</strong> Optimize Electronics ($37.54M) & Furniture ($26.05M) SKU inventory.</li>
+            <li><strong>Regional Operations Managers:</strong> Benchmark East/West/South/North store profitability & return rates.</li>
+            <li><strong>Fulfillment Logistics Leads:</strong> Resolve the 5.77-day Same-Day SLA anomaly and clear {rec.pending_deliveries} pending deliveries.</li>
+            <li><strong>BI & Data Engineering Stack:</strong> Python Pandas, Matplotlib, Oracle SQL Star Schema, Pytest, Power BI & React/Streamlit.</li>
           </ul>
-        </div>
-      </div>
-
-      <div className="card" style={{ marginBottom: '1.15rem' }}>
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Five Core Business Questions — Answered</h2>
-            <p className="card-subtitle">Verified directly from cleaned CY 2025 hospital records</p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Business Question</th>
-                <th>Verified CY 2025 Answer</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td><strong>What is the Average Length of Stay (ALOS)?</strong></td>
-                <td><strong>{s.average_length_of_stay_days} days</strong> across {s.total_discharges.toLocaleString()} completed stays (Emergency: 1.63d; ICU: 5.83d).</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td><strong>What is the overall Bed Occupancy Rate (BOR)?</strong></td>
-                <td><strong>{s.bed_occupancy_rate_pct}%</strong> ({s.total_bed_days.toLocaleString()} occupied bed-days / {s.total_available_bed_days.toLocaleString()} operational bed-days across 77 active beds).</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td><strong>Which department has the highest bed occupancy?</strong></td>
-                <td><strong>{topDept.department_name}</strong> leads at <strong>{topDept.bor_pct}%</strong> annual BOR, followed closely by General Medicine (79.28%).</td>
-              </tr>
-              <tr>
-                <td>4</td>
-                <td><strong>Which days or months experience peak hospital loads?</strong></td>
-                <td><strong>December</strong> peaks at <strong>565</strong> admissions and <strong>80.60%</strong> BOR; <strong>{pk.peak_load_days_ge_85_pct} days</strong> hit ≥85%, peaking at <strong>{pk.peak_daily_bor_pct}%</strong> on <strong>{pk.peak_date}</strong>.</td>
-              </tr>
-              <tr>
-                <td>5</td>
-                <td><strong>How do admissions and discharges affect bed availability?</strong></td>
-                <td>On 2025-12-31, <strong>{s.currently_admitted_patients}</strong> open patients occupy <strong>{s.occupied_beds_snapshot}</strong> active beds, leaving <strong>{s.available_beds}</strong> available beds (ICU & Cardiology at 100%).</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
 
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">Stakeholders & Expected Business Value</h2>
-            <p className="card-subtitle">Decision-makers served by this analytics solution</p>
+            <h2 className="card-title">Five Core Business Questions Answered</h2>
+            <p className="card-subtitle">Reconciled directly across Python Pandas and Oracle SQL analytical views</p>
           </div>
         </div>
         <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Stakeholder Group</th>
-                <th>Operational Role</th>
-                <th>Business Value Delivered</th>
+                <th style={{ width: '34%' }}>Business Question</th>
+                <th>Verified Analytical Finding (CY 2023-2024)</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>Hospital Director / COO</strong></td>
-                <td>Executive Sponsor</td>
-                <td>Monitors hospital-wide BOR thresholds, seasonal surge months, and expansion planning.</td>
-              </tr>
-              <tr>
-                <td><strong>Bed Management & Nursing Leads</strong></td>
-                <td>Daily Operations</td>
-                <td>Tracks currently admitted patients, available beds, and days exceeding 85% safe capacity.</td>
-              </tr>
-              <tr>
-                <td><strong>Department Heads</strong></td>
-                <td>Clinical Managers</td>
-                <td>Pinpoints wards with prolonged ALOS (ICU 5.83d, Cardiology 4.87d) to target discharge delays.</td>
-              </tr>
-              <tr>
-                <td><strong>Admissions & Discharge Desk</strong></td>
-                <td>Data Stewards</td>
-                <td>Eliminates duplicate encounters, overlapping bed assignments, and inconsistent department labels.</td>
-              </tr>
+              {BUSINESS_QUESTIONS.map((item) => (
+                <tr key={item.q}>
+                  <td><strong>{item.q}</strong></td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{item.a}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

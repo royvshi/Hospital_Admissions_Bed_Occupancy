@@ -1,8 +1,8 @@
 {
-  "name": "hospital-admissions-bed-occupancy-web",
+  "name": "retail-customer-sales-dashboard",
   "private": true,
-  "version": "1.0.0",
-  "description": "Project No. 14: Hospital Admissions and Bed Occupancy Dashboard - Interactive Healthcare Analytics Portal",
+  "version": "2.0.0",
+  "description": "Retail Customer Sales Dashboard - End-to-End Analytics Portal by Royal Vshishtha",
   "type": "module",
   "scripts": {
     "dev": "vite",

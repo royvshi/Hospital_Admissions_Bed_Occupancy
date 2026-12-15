@@ -1,0 +1,49 @@
+Location_ID,Region,State,City
+LOC-001,East,Bihar,Bhagalpur
+LOC-002,East,Bihar,Gaya
+LOC-003,East,Bihar,Patna
+LOC-004,East,Jharkhand,Dhanbad
+LOC-005,East,Jharkhand,Jamshedpur
+LOC-006,East,Jharkhand,Ranchi
+LOC-007,East,Odisha,Bhubaneswar
+LOC-008,East,Odisha,Cuttack
+LOC-009,East,Odisha,Rourkela
+LOC-010,East,West Bengal,Durgapur
+LOC-011,East,West Bengal,Howrah
+LOC-012,East,West Bengal,Kolkata
+LOC-013,North,Delhi,Dwarka
+LOC-014,North,Delhi,New Delhi
+LOC-015,North,Delhi,Rohini
+LOC-016,North,Haryana,Faridabad
+LOC-017,North,Haryana,Gurugram
+LOC-018,North,Haryana,Panipat
+LOC-019,North,Punjab,Amritsar
+LOC-020,North,Punjab,Jalandhar
+LOC-021,North,Punjab,Ludhiana
+LOC-022,North,Uttar Pradesh,Kanpur
+LOC-023,North,Uttar Pradesh,Lucknow
+LOC-024,North,Uttar Pradesh,Noida
+LOC-025,South,Andhra Pradesh,Guntur
+LOC-026,South,Andhra Pradesh,Vijayawada
+LOC-027,South,Andhra Pradesh,Visakhapatnam
+LOC-028,South,Karnataka,Bengaluru
+LOC-029,South,Karnataka,Hubli
+LOC-030,South,Karnataka,Mysuru
+LOC-031,South,Kerala,Kochi
+LOC-032,South,Kerala,Kozhikode
+LOC-033,South,Kerala,Thiruvananthapuram
+LOC-034,South,Tamil Nadu,Chennai
+LOC-035,South,Tamil Nadu,Coimbatore
+LOC-036,South,Tamil Nadu,Madurai
+LOC-037,West,Goa,Margao
+LOC-038,West,Goa,Panaji
+LOC-039,West,Goa,Vasco da Gama
+LOC-040,West,Gujarat,Ahmedabad
+LOC-041,West,Gujarat,Surat
+LOC-042,West,Gujarat,Vadodara
+LOC-043,West,Maharashtra,Mumbai
+LOC-044,West,Maharashtra,Nagpur
+LOC-045,West,Maharashtra,Pune
+LOC-046,West,Rajasthan,Jaipur
+LOC-047,West,Rajasthan,Jodhpur
+LOC-048,West,Rajasthan,Udaipur

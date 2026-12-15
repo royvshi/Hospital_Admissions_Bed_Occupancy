@@ -1,188 +1,174 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Legend,
   Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { Activity, BedDouble, Calendar, Clock, RotateCcw, Users } from 'lucide-react';
+import {
+  DollarSign,
+  Package,
+  RotateCcw,
+  ShoppingCart,
+  TrendingUp,
+  Truck,
+} from 'lucide-react';
 import KpiCard from '../components/KpiCard';
-import { computeAnalytics } from '../utils/analyticsEngine';
+import {
+  computeFilteredRetailAnalytics,
+  extractFilterOptions,
+  formatUsd,
+} from '../utils/analyticsEngine';
 
-const PIE_COLORS = ['#1B365D', '#0D5C63', '#2563EB', '#D97706', '#64748B'];
+const CATEGORY_COLORS = ['#0d9488', '#2563eb', '#4f46e5', '#d97706', '#0f766e'];
 
-export default function DashboardPage({ dataset }) {
-  const [department, setDepartment] = useState('ALL');
-  const [month, setMonth] = useState('ALL');
-  const [admissionType, setAdmissionType] = useState('ALL');
-  const [patientCategory, setPatientCategory] = useState('ALL');
+export default function DashboardPage({ factSales }) {
+  const options = useMemo(() => extractFilterOptions(factSales), [factSales]);
 
-  const monthsList = useMemo(() => {
-    const seen = new Map();
-    for (const d of dataset.dimDate) {
-      const m = Number(d.month_num);
-      if (!seen.has(m)) seen.set(m, d.month_name);
-    }
-    return Array.from(seen.entries()).sort((a, b) => a[0] - b[0]);
-  }, [dataset.dimDate]);
+  const [filters, setFilters] = useState({
+    region: 'ALL',
+    category: 'ALL',
+    segment: 'ALL',
+    year: 'ALL',
+    deliveryMode: 'ALL',
+  });
 
   const analytics = useMemo(
-    () =>
-      computeAnalytics({
-        admissions: dataset.admissions,
-        beds: dataset.beds,
-        departments: dataset.departments,
-        patients: dataset.patients,
-        dimDate: dataset.dimDate,
-        filters: { department, month, admissionType, patientCategory },
-      }),
-    [dataset, department, month, admissionType, patientCategory]
+    () => computeFilteredRetailAnalytics(factSales, filters),
+    [factSales, filters]
   );
 
-  const { kpis, departmentStats, monthlySeries, dailySeries, peakDaysTop, admissionTypeMix, filteredSample } = analytics;
+  const s = analytics.summary;
+
+  const updateFilter = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  };
 
   const resetFilters = () => {
-    setDepartment('ALL');
-    setMonth('ALL');
-    setAdmissionType('ALL');
-    setPatientCategory('ALL');
+    setFilters({
+      region: 'ALL',
+      category: 'ALL',
+      segment: 'ALL',
+      year: 'ALL',
+      deliveryMode: 'ALL',
+    });
   };
 
   return (
     <div>
-      {/* Interactive Slicer Filter Bar */}
       <div className="filter-bar">
         <div className="filter-group">
-          <label htmlFor="flt-dept">Department</label>
-          <select id="flt-dept" value={department} onChange={(e) => setDepartment(e.target.value)}>
-            <option value="ALL">All Departments (6)</option>
-            {dataset.departments.map((d) => (
-              <option key={d.department_id} value={d.department_name}>
-                {d.department_name}
-              </option>
+          <label htmlFor="flt-region">Region</label>
+          <select id="flt-region" value={filters.region} onChange={(e) => updateFilter('region', e.target.value)}>
+            <option value="ALL">All Regions (4)</option>
+            {options.regions.map((r) => (
+              <option key={r} value={r}>{r}</option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="flt-month">Month (2025)</label>
-          <select id="flt-month" value={month} onChange={(e) => setMonth(e.target.value)}>
-            <option value="ALL">All Months (Jan–Dec)</option>
-            {monthsList.map(([mNum, mName]) => (
-              <option key={mNum} value={String(mNum)}>
-                {mName} 2025
-              </option>
+          <label htmlFor="flt-category">Product Category</label>
+          <select id="flt-category" value={filters.category} onChange={(e) => updateFilter('category', e.target.value)}>
+            <option value="ALL">All Categories (5)</option>
+            {options.categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="flt-type">Admission Type</label>
-          <select id="flt-type" value={admissionType} onChange={(e) => setAdmissionType(e.target.value)}>
-            <option value="ALL">All Admission Types</option>
-            {['Emergency', 'Elective', 'Urgent', 'Referral', 'Unknown'].map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+          <label htmlFor="flt-segment">Customer Segment</label>
+          <select id="flt-segment" value={filters.segment} onChange={(e) => updateFilter('segment', e.target.value)}>
+            <option value="ALL">All Segments (3)</option>
+            {options.segments.map((seg) => (
+              <option key={seg} value={seg}>{seg}</option>
             ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="flt-cat">Patient Category</label>
-          <select id="flt-cat" value={patientCategory} onChange={(e) => setPatientCategory(e.target.value)}>
-            <option value="ALL">All Categories</option>
-            {['Pediatric', 'Adult', 'Senior'].map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
+          <label htmlFor="flt-year">Order Year</label>
+          <select id="flt-year" value={filters.year} onChange={(e) => updateFilter('year', e.target.value)}>
+            <option value="ALL">All Years (2023-2024)</option>
+            {options.years.map((yr) => (
+              <option key={yr} value={yr}>CY {yr}</option>
             ))}
           </select>
         </div>
 
-        <div>
-          <button type="button" className="btn" style={{ width: '100%' }} onClick={resetFilters}>
-            <RotateCcw size={15} />
-            Reset Filters
-          </button>
+        <div className="filter-group">
+          <label htmlFor="flt-delivery">Delivery Mode</label>
+          <select id="flt-delivery" value={filters.deliveryMode} onChange={(e) => updateFilter('deliveryMode', e.target.value)}>
+            <option value="ALL">All Modes (3)</option>
+            {options.deliveryModes.map((dm) => (
+              <option key={dm} value={dm}>{dm}</option>
+            ))}
+          </select>
         </div>
+
+        <button type="button" className="btn" onClick={resetFilters}>
+          <RotateCcw size={15} /> Reset
+        </button>
       </div>
 
-      {/* KPI Summary Cards */}
       <div className="grid-kpi">
         <KpiCard
-          title="Total Admissions"
-          value={kpis.totalAdmissions.toLocaleString()}
-          subtitle={`${kpis.totalDischarges.toLocaleString()} Discharged | ${kpis.sameDayDischarges} Same-Day`}
-          icon={Users}
-          accent="navy"
-        />
-        <KpiCard
-          title="Avg Length of Stay"
-          value={`${kpis.alos} days`}
-          subtitle="Completed stays (same-day = 1 day)"
-          icon={Clock}
+          title="Net Sales (USD)"
+          value={formatUsd(s.totalNetSales, true)}
+          subtitle={`Gross: ${formatUsd(s.totalGrossSales, true)}`}
+          icon={DollarSign}
           accent="teal"
         />
         <KpiCard
-          title="Bed Occupancy Rate"
-          value={`${kpis.borPct}%`}
-          subtitle={`${kpis.occupiedBedDays.toLocaleString()} / ${kpis.availableBedDays.toLocaleString()} bed-days`}
-          icon={Activity}
+          title="Total Net Profit"
+          value={formatUsd(s.totalProfit, true)}
+          subtitle={`Operating Margin: ${s.profitMarginPct}%`}
+          icon={TrendingUp}
           accent="blue"
         />
         <KpiCard
-          title="Available Beds (Dec 31)"
-          value={`${kpis.availableBedsSnapshot} / ${kpis.operationalBedsCount}`}
-          subtitle={`${kpis.occupiedBedsSnapshot} Occupied (${kpis.snapshotBorPct}%) | ${kpis.maintenanceBedsCount} Maint.`}
-          icon={BedDouble}
-          accent="amber"
+          title="Orders & Units"
+          value={s.totalTxns.toLocaleString()}
+          subtitle={`${s.totalUnits.toLocaleString()} units | AOV ${formatUsd(s.aov)}`}
+          icon={ShoppingCart}
+          accent="navy"
         />
         <KpiCard
-          title="Peak-Load Days (≥85%)"
-          value={`${kpis.peakLoadDaysCount} days`}
-          subtitle={
-            kpis.topPeakDay
-              ? `Peak: ${kpis.topPeakDay.dailyBorPct}% (${kpis.topPeakDay.date})`
-              : 'No data'
-          }
-          icon={Calendar}
-          accent="crimson"
+          title="Delivery SLA & Returns"
+          value={`${s.avgDeliveryDays} Days`}
+          subtitle={`Return Rate: ${s.returnRatePct}% | Pending: ${s.pendingDeliveries}`}
+          icon={Truck}
+          accent={s.returnRatePct > 13 ? 'amber' : 'teal'}
         />
       </div>
 
-      {/* Row 1 Charts: Monthly Trend + Department BOR */}
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Monthly Admissions vs Discharges Trend</h2>
-              <p className="card-subtitle">Comparing patient inflows and completed discharges across CY 2025</p>
+              <h2 className="card-title">Monthly Net Sales & Profit Trend ($M USD)</h2>
+              <p className="card-subtitle">Revenue velocity & profitability across the selected period</p>
             </div>
           </div>
-          <div style={{ width: '100%', height: 310 }}>
+          <div style={{ width: '100%', height: 290 }}>
             <ResponsiveContainer>
-              <LineChart data={monthlySeries} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
+              <ComposedChart data={analytics.monthlySeries} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="monthShort" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="admissions" name="Admissions" stroke="#1B365D" strokeWidth={2.5} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="discharges" name="Discharges" stroke="#0D9488" strokeWidth={2.3} strokeDasharray="5 4" dot={{ r: 3.5 }} />
-              </LineChart>
+                <XAxis dataKey="yearMonth" tick={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `$${v}M`} tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(val) => `$${Number(val).toFixed(2)}M`} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="netSalesM" name="Net Sales ($M)" fill="#0d9488" radius={[4, 4, 0, 0]} />
+                <Line type="monotone" dataKey="profitM" name="Profit ($M)" stroke="#1b365d" strokeWidth={2.5} dot={{ r: 3 }} />
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -190,56 +176,27 @@ export default function DashboardPage({ dataset }) {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Department-Wise Bed Occupancy Rate (%)</h2>
-              <p className="card-subtitle">Calculated against each department's Active operational beds (85% critical line)</p>
+              <h2 className="card-title">Product Category Net Sales vs Profit ($M USD)</h2>
+              <p className="card-subtitle">Electronics &amp; Furniture account for &gt;80% of retail revenue</p>
             </div>
           </div>
-          <div style={{ width: '100%', height: 310 }}>
+          <div style={{ width: '100%', height: 290 }}>
             <ResponsiveContainer>
-              <BarChart data={departmentStats} layout="vertical" margin={{ top: 10, right: 25, left: 30, bottom: 5 }}>
+              <BarChart data={analytics.categoryRows} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 12 }} />
-                <YAxis type="category" dataKey="departmentName" width={135} tick={{ fontSize: 11.5 }} />
-                <Tooltip formatter={(val) => [`${val}%`, 'BOR']} />
-                <ReferenceLine x={85} stroke="#DC2626" strokeDasharray="4 4" label={{ value: '85%', fill: '#DC2626', fontSize: 11 }} />
-                <Bar dataKey="borPct" name="Bed Occupancy %" radius={[0, 6, 6, 0]}>
-                  {departmentStats.map((entry) => (
-                    <Cell
-                      key={entry.departmentId}
-                      fill={entry.borPct >= 85 ? '#DC2626' : entry.borPct >= 75 ? '#D97706' : '#2563EB'}
-                    />
+                <XAxis dataKey="category" tick={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `$${v}M`} tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(val) => `$${Number(val).toFixed(2)}M`} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="netSalesM" name="Net Sales ($M)" radius={[5, 5, 0, 0]}>
+                  {analytics.categoryRows.map((entry, idx) => (
+                    <Cell key={entry.category} fill={CATEGORY_COLORS[idx % CATEGORY_COLORS.length]} />
                   ))}
                 </Bar>
+                <Bar dataKey="profitM" name="Net Profit ($M)" fill="#94a3b8" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      </div>
-
-      {/* Row 2 Charts: Daily Bed Occupancy Peak-Load + Department ALOS + Admission Mix */}
-      <div className="card" style={{ marginBottom: '1.15rem' }}>
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Daily Bed Occupancy Rate & Peak-Load Monitoring</h2>
-            <p className="card-subtitle">Daily census across selected calendar days with 7-day rolling average and 85% alert threshold</p>
-          </div>
-        </div>
-        <div style={{ width: '100%', height: 310 }}>
-          <ResponsiveContainer>
-            <AreaChart data={dailySeries} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="shortDate" minTickGap={22} tick={{ fontSize: 11 }} />
-              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 12 }} />
-              <Tooltip
-                formatter={(val, name) => [name.includes('BOR') ? `${val}%` : val, name]}
-                labelFormatter={(lbl, payload) => (payload?.[0]?.payload ? `${payload[0].payload.date} (${payload[0].payload.dayName})` : lbl)}
-              />
-              <Legend />
-              <ReferenceLine y={85} stroke="#DC2626" strokeDasharray="4 4" />
-              <Area type="monotone" dataKey="dailyBorPct" name="Daily BOR (%)" stroke="#2563EB" fill="#93C5FD" fillOpacity={0.28} strokeWidth={1.6} />
-              <Line type="monotone" dataKey="rolling7dBor" name="7-Day Rolling BOR (%)" stroke="#1B365D" strokeWidth={2.3} dot={false} />
-            </AreaChart>
-          </ResponsiveContainer>
         </div>
       </div>
 
@@ -247,19 +204,20 @@ export default function DashboardPage({ dataset }) {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Average Length of Stay (ALOS) by Department</h2>
-              <p className="card-subtitle">Mean completed stay duration in days</p>
+              <h2 className="card-title">Regional Performance & Return Rate</h2>
+              <p className="card-subtitle">East, West, South & North revenue distribution (USD)</p>
             </div>
           </div>
-          <div style={{ width: '100%', height: 280 }}>
+          <div style={{ width: '100%', height: 260 }}>
             <ResponsiveContainer>
-              <BarChart data={departmentStats} margin={{ top: 10, right: 20, left: 0, bottom: 20 }}>
+              <BarChart data={analytics.regionalRows} layout="vertical" margin={{ top: 6, right: 20, left: 10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="departmentName" tick={{ fontSize: 11 }} interval={0} angle={-12} textAnchor="end" height={50} />
-                <YAxis tick={{ fontSize: 12 }} unit="d" />
-                <Tooltip formatter={(val) => [`${val} days`, 'ALOS']} />
-                <ReferenceLine y={kpis.alos} stroke="#DC2626" strokeDasharray="4 4" />
-                <Bar dataKey="avgLosDays" name="ALOS (Days)" fill="#0D5C63" radius={[6, 6, 0, 0]} />
+                <XAxis type="number" tickFormatter={(v) => `$${v}M`} tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="region" width={60} tick={{ fontSize: 12, fontWeight: 600 }} />
+                <Tooltip formatter={(val) => `$${Number(val).toFixed(2)}M`} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="netSalesM" name="Net Sales ($M)" fill="#0d9488" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="profitM" name="Net Profit ($M)" fill="#2563eb" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -268,102 +226,30 @@ export default function DashboardPage({ dataset }) {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Admission Type Distribution</h2>
-              <p className="card-subtitle">Share of Emergency, Elective, Urgent, and Referral encounters</p>
+              <h2 className="card-title">Top Revenue-Generating Products (Filtered Slice)</h2>
+              <p className="card-subtitle">Ranked by cumulative Net Sales USD with margin %</p>
             </div>
+            <Package size={18} color="#0d9488" />
           </div>
-          <div style={{ width: '100%', height: 280 }}>
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={admissionTypeMix}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={58}
-                  outerRadius={96}
-                  paddingAngle={2}
-                  label={({ name, percent }) => `${name} (${(percent * 100).toFixed(1)}%)`}
-                >
-                  {admissionTypeMix.map((entry, idx) => (
-                    <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Tables: Top Peak Days & Filtered Sample */}
-      <div className="grid-2">
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Top 15 Peak-Load Days</h2>
-              <p className="card-subtitle">Ranked by highest simultaneous physical beds occupied</p>
-            </div>
-          </div>
-          <div className="table-wrap" style={{ maxHeight: 330 }}>
+          <div className="table-wrap" style={{ maxHeight: 260 }}>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Day</th>
-                  <th className="num">Occupied</th>
-                  <th className="num">Available</th>
-                  <th className="num">Daily BOR</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th className="num">Orders</th>
+                  <th className="num">Net Sales</th>
+                  <th className="num">Margin</th>
                 </tr>
               </thead>
               <tbody>
-                {peakDaysTop.map((d) => (
-                  <tr key={d.date}>
-                    <td className="mono">{d.date}</td>
-                    <td>{d.dayName}</td>
-                    <td className="num">{d.occupiedBeds} / {d.operationalBeds}</td>
-                    <td className="num">{d.availableBeds}</td>
-                    <td className="num">
-                      <span className={`pill ${d.dailyBorPct >= 85 ? 'pill-red' : 'pill-amber'}`}>
-                        {d.dailyBorPct}%
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Department Utilization Snapshot Table</h2>
-              <p className="card-subtitle">Annual BOR, ALOS, and 2025-12-31 bed availability</p>
-            </div>
-          </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Department</th>
-                  <th className="num">Active Beds</th>
-                  <th className="num">Admissions</th>
-                  <th className="num">ALOS</th>
-                  <th className="num">Annual BOR</th>
-                  <th className="num">Avail (Dec 31)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {departmentStats.map((d) => (
-                  <tr key={d.departmentId}>
-                    <td><strong>{d.departmentName}</strong></td>
-                    <td className="num">{d.operationalBeds}</td>
-                    <td className="num">{d.admissions.toLocaleString()}</td>
-                    <td className="num">{d.avgLosDays} d</td>
-                    <td className="num"><strong>{d.borPct}%</strong></td>
-                    <td className="num">{d.availableSnapshot} / {d.operationalBeds}</td>
+                {analytics.topProducts.map((p) => (
+                  <tr key={`${p.product}-${p.category}`}>
+                    <td><strong>{p.product}</strong></td>
+                    <td>{p.category}</td>
+                    <td className="num">{p.orders.toLocaleString()}</td>
+                    <td className="num">{formatUsd(p.netSales, true)}</td>
+                    <td className="num">{p.marginPct}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -375,43 +261,43 @@ export default function DashboardPage({ dataset }) {
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">Filtered Admissions Explorer (Showing First {filteredSample.length} Records)</h2>
-            <p className="card-subtitle">Live preview of cleaned records matching active slicer filters</p>
+            <h2 className="card-title">Sample Reconciled Fact Transactions (Top 12 Matching Filters)</h2>
+            <p className="card-subtitle">Verified dates (ISO YYYY-MM-DD), normalized labels & financial calculations</p>
           </div>
         </div>
-        <div className="table-wrap" style={{ maxHeight: 320 }}>
+        <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Admission ID</th>
-                <th>Patient</th>
-                <th>Category</th>
-                <th>Department</th>
-                <th>Bed ID</th>
-                <th>Admit Date</th>
-                <th>Discharge Date</th>
-                <th>Status</th>
-                <th className="num">LOS</th>
-                <th className="num">Bed-Days</th>
+                <th>Txn ID</th>
+                <th>Order Date</th>
+                <th>Region</th>
+                <th>Segment</th>
+                <th>Product</th>
+                <th className="num">Qty</th>
+                <th className="num">Discount</th>
+                <th className="num">Net Sales</th>
+                <th className="num">Profit</th>
+                <th>Delivery Status</th>
               </tr>
             </thead>
             <tbody>
-              {filteredSample.map((r) => (
-                <tr key={r.admission_id}>
-                  <td className="mono">{r.admission_id}</td>
-                  <td className="mono">{r.patient_id}</td>
-                  <td>{r.patient_category}</td>
-                  <td>{r.department_name}</td>
-                  <td className="mono">{r.bed_id}</td>
-                  <td className="mono">{r.admission_date}</td>
-                  <td className="mono">{r.discharge_date || '— (Open)'}</td>
+              {analytics.recentOrders.map((r) => (
+                <tr key={r.Transaction_ID}>
+                  <td className="mono">{r.Transaction_ID}</td>
+                  <td>{r.Order_Date}</td>
+                  <td>{r.Region}</td>
+                  <td>{r.Customer_Segment}</td>
+                  <td>{r.Product}</td>
+                  <td className="num">{r.Quantity}</td>
+                  <td className="num">{(Number(r.Discount) * 100).toFixed(0)}%</td>
+                  <td className="num">{formatUsd(r.Sales)}</td>
+                  <td className="num">{formatUsd(r.Profit)}</td>
                   <td>
-                    <span className={`pill ${r.admission_status === 'Admitted' ? 'pill-amber' : 'pill-teal'}`}>
-                      {r.admission_status}
+                    <span className={`pill ${r.Delivery_Status === 'Delivered' ? 'pill-green' : 'pill-amber'}`}>
+                      {r.Delivery_Status}
                     </span>
                   </td>
-                  <td className="num">{r.los_days || 'NULL'}</td>
-                  <td className="num">{r.bed_days}</td>
                 </tr>
               ))}
             </tbody>

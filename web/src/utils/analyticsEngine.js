@@ -1,273 +1,258 @@
 /**
- * Exact client-side KPI & occupancy calculation engine matching Python, Oracle SQL,
- * Excel, and Power BI DAX conventions to 0.00% variance.
+ * Client-side Retail Analytics Engine mirroring Python (03_analysis.py) & Oracle SQL.
+ * Computes interactive metrics across dynamic slices in USD ($).
  */
-export function computeAnalytics({ admissions, beds, departments, patients, dimDate, filters }) {
-  const { department = 'ALL', month = 'ALL', admissionType = 'ALL', patientCategory = 'ALL' } = filters;
 
-  const patientCatById = new Map();
-  for (const p of patients) {
-    patientCatById.set(p.patient_id, p.patient_category);
+export function formatUsd(val, compact = false) {
+  const num = Number(val || 0);
+  if (compact) {
+    if (Math.abs(num) >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+    if (Math.abs(num) >= 1e3) return `$${(num / 1e3).toFixed(1)}K`;
   }
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+}
 
-  const dateIndexByStr = new Map();
-  dimDate.forEach((d, idx) => {
-    dateIndexByStr.set(d.full_date, idx);
-  });
+export function extractFilterOptions(factRows) {
+  const regions = new Set();
+  const categories = new Set();
+  const segments = new Set();
+  const years = new Set();
+  const months = new Set();
+  const deliveryModes = new Set();
 
-  // Month filter
-  const selectedMonthNum = month === 'ALL' ? null : Number(month);
-  const selectedDateMask = dimDate.map((d) =>
-    selectedMonthNum === null ? true : Number(d.month_num) === selectedMonthNum
-  );
-  const nDaysSelected = selectedDateMask.filter(Boolean).length;
-
-  // Department filter
-  const selectedDepts =
-    department === 'ALL' ? departments : departments.filter((d) => d.department_name === department);
-  const selectedDeptIds = new Set(selectedDepts.map((d) => d.department_id));
-
-  // Operational bed capacity denominator
-  const activeBeds = beds.filter(
-    (b) => b.bed_status === 'Active' && selectedDeptIds.has(b.department_id)
-  );
-  const maintenanceBeds = beds.filter(
-    (b) => b.bed_status === 'Maintenance' && selectedDeptIds.has(b.department_id)
-  );
-  const operationalBedsCount = activeBeds.length;
-  const availableBedDays = operationalBedsCount * nDaysSelected;
-
-  const deptActiveBedCounts = new Map();
-  const deptMaintBedCounts = new Map();
-  for (const d of selectedDepts) {
-    deptActiveBedCounts.set(
-      d.department_id,
-      beds.filter((b) => b.department_id === d.department_id && b.bed_status === 'Active').length
-    );
-    deptMaintBedCounts.set(
-      d.department_id,
-      beds.filter((b) => b.department_id === d.department_id && b.bed_status === 'Maintenance').length
-    );
+  for (const r of factRows) {
+    if (r.Region) regions.add(r.Region);
+    if (r.Product_Category) categories.add(r.Product_Category);
+    if (r.Customer_Segment) segments.add(r.Customer_Segment);
+    if (r.Order_Year) years.add(String(r.Order_Year));
+    if (r.Year_Month) months.add(r.Year_Month);
+    if (r.Delivery_Mode) deliveryModes.add(r.Delivery_Mode);
   }
-
-  // Filter admissions by non-date attributes first (for exact cross-month daily bed expansion)
-  const attrFiltered = [];
-  for (const row of admissions) {
-    if (!selectedDeptIds.has(row.department_id)) continue;
-    if (admissionType !== 'ALL' && row.admission_type !== admissionType) continue;
-    const pCat = patientCatById.get(row.patient_id) || 'Unknown';
-    if (patientCategory !== 'ALL' && pCat !== patientCategory) continue;
-    attrFiltered.push({ ...row, patient_category: pCat });
-  }
-
-  // Admissions starting in selected month(s)
-  const periodAdmissions = attrFiltered.filter((row) => {
-    if (selectedMonthNum === null) return true;
-    const m = Number(row.admission_date.slice(5, 7));
-    return m === selectedMonthNum;
-  });
-
-  const totalAdmissions = periodAdmissions.length;
-  const dischargedPeriod = periodAdmissions.filter((r) => r.admission_status === 'Discharged');
-  const totalDischarges = dischargedPeriod.length;
-  const sameDayDischarges = periodAdmissions.filter((r) => Number(r.is_same_day_discharge) === 1).length;
-
-  let losSum = 0;
-  for (const r of dischargedPeriod) {
-    losSum += Number(r.los_days || 0);
-  }
-  const alos = totalDischarges > 0 ? +(losSum / totalDischarges).toFixed(2) : 0;
-
-  // Daily occupancy expansion over [admission_date, occ_end_date]
-  const totalDaySets = dimDate.map(() => new Set());
-  const deptDaySets = new Map();
-  for (const d of selectedDepts) {
-    deptDaySets.set(
-      d.department_id,
-      dimDate.map(() => new Set())
-    );
-  }
-
-  for (const r of attrFiltered) {
-    const sIdx = dateIndexByStr.get(r.admission_date);
-    const eIdx = dateIndexByStr.get(r.occ_end_date);
-    if (sIdx === undefined || eIdx === undefined) continue;
-    const dSets = deptDaySets.get(r.department_id);
-    for (let idx = sIdx; idx <= eIdx; idx += 1) {
-      totalDaySets[idx].add(r.bed_id);
-      if (dSets) dSets[idx].add(r.bed_id);
-    }
-  }
-
-  let occupiedBedDays = 0;
-  const dailySeries = [];
-  for (let idx = 0; idx < dimDate.length; idx += 1) {
-    if (!selectedDateMask[idx]) continue;
-    const dt = dimDate[idx];
-    const occ = totalDaySets[idx].size;
-    occupiedBedDays += occ;
-    const bor = operationalBedsCount > 0 ? +((occ / operationalBedsCount) * 100).toFixed(2) : 0;
-    dailySeries.push({
-      date: dt.full_date,
-      shortDate: `${dt.month_short} ${dt.day_of_month}`,
-      monthNum: Number(dt.month_num),
-      monthShort: dt.month_short,
-      monthName: dt.month_name,
-      yearMonth: dt.year_month,
-      dayName: dt.day_name,
-      occupiedBeds: occ,
-      availableBeds: Math.max(0, operationalBedsCount - occ),
-      operationalBeds: operationalBedsCount,
-      dailyBorPct: bor,
-      isPeak: bor >= 85.0,
-    });
-  }
-
-  // 7-day rolling BOR
-  for (let i = 0; i < dailySeries.length; i += 1) {
-    const start = Math.max(0, i - 6);
-    let sumBor = 0;
-    for (let j = start; j <= i; j += 1) sumBor += dailySeries[j].dailyBorPct;
-    dailySeries[i].rolling7dBor = +(sumBor / (i - start + 1)).toFixed(2);
-  }
-
-  const borPct = availableBedDays > 0 ? +((occupiedBedDays / availableBedDays) * 100).toFixed(2) : 0;
-
-  // Snapshot on 2025-12-31
-  const openStays = attrFiltered.filter((r) => r.admission_status === 'Admitted');
-  const currentlyAdmitted = openStays.length;
-  const occupiedBedsSnapshot = new Set(openStays.map((r) => r.bed_id)).size;
-  const availableBedsSnapshot = Math.max(0, operationalBedsCount - occupiedBedsSnapshot);
-  const snapshotBorPct =
-    operationalBedsCount > 0 ? +((occupiedBedsSnapshot / operationalBedsCount) * 100).toFixed(2) : 0;
-
-  // Department summary
-  const departmentStats = selectedDepts
-    .map((d) => {
-      const did = d.department_id;
-      const opBeds = deptActiveBedCounts.get(did) || 0;
-      const maintBeds = deptMaintBedCounts.get(did) || 0;
-      const dAdm = periodAdmissions.filter((r) => r.department_id === did);
-      const dDisc = dAdm.filter((r) => r.admission_status === 'Discharged');
-      const dAlos =
-        dDisc.length > 0
-          ? +(dDisc.reduce((s, r) => s + Number(r.los_days || 0), 0) / dDisc.length).toFixed(2)
-          : 0;
-
-      const dSets = deptDaySets.get(did);
-      let dOccBedDays = 0;
-      for (let i = 0; i < dimDate.length; i += 1) {
-        if (selectedDateMask[i]) dOccBedDays += dSets[i].size;
-      }
-      const dAvailBedDays = opBeds * nDaysSelected;
-      const dBor = dAvailBedDays > 0 ? +((dOccBedDays / dAvailBedDays) * 100).toFixed(2) : 0;
-
-      const dOpenBeds = new Set(
-        openStays.filter((r) => r.department_id === did).map((r) => r.bed_id)
-      ).size;
-
-      return {
-        departmentId: did,
-        departmentName: d.department_name,
-        operationalBeds: opBeds,
-        maintenanceBeds: maintBeds,
-        admissions: dAdm.length,
-        discharges: dDisc.length,
-        avgLosDays: dAlos,
-        occupiedBedDays: dOccBedDays,
-        availableBedDays: dAvailBedDays,
-        borPct: dBor,
-        occupiedSnapshot: dOpenBeds,
-        availableSnapshot: Math.max(0, opBeds - dOpenBeds),
-      };
-    })
-    .sort((a, b) => b.borPct - a.borPct);
-
-  // Monthly summary
-  const monthBuckets = new Map();
-  for (const dt of dimDate) {
-    const mNum = Number(dt.month_num);
-    if (selectedMonthNum !== null && mNum !== selectedMonthNum) continue;
-    if (!monthBuckets.has(mNum)) {
-      monthBuckets.set(mNum, {
-        monthNum: mNum,
-        monthShort: dt.month_short,
-        monthName: dt.month_name,
-        yearMonth: dt.year_month,
-        daysInMonth: 0,
-        admissions: 0,
-        discharges: 0,
-        occupiedBedDays: 0,
-      });
-    }
-    const b = monthBuckets.get(mNum);
-    b.daysInMonth += 1;
-  }
-
-  for (const dRow of dailySeries) {
-    const b = monthBuckets.get(dRow.monthNum);
-    if (b) b.occupiedBedDays += dRow.occupiedBeds;
-  }
-
-  for (const r of attrFiltered) {
-    const adM = Number(r.admission_date.slice(5, 7));
-    if (monthBuckets.has(adM)) monthBuckets.get(adM).admissions += 1;
-    if (r.discharge_date) {
-      const dcM = Number(r.discharge_date.slice(5, 7));
-      if (monthBuckets.has(dcM)) monthBuckets.get(dcM).discharges += 1;
-    }
-  }
-
-  const monthlySeries = Array.from(monthBuckets.values())
-    .sort((a, b) => a.monthNum - b.monthNum)
-    .map((m) => {
-      const avail = m.daysInMonth * operationalBedsCount;
-      return {
-        ...m,
-        availableBedDays: avail,
-        netFlow: m.admissions - m.discharges,
-        monthlyBorPct: avail > 0 ? +((m.occupiedBedDays / avail) * 100).toFixed(2) : 0,
-      };
-    });
-
-  // Admission type breakdown
-  const typeCounts = new Map();
-  for (const r of periodAdmissions) {
-    typeCounts.set(r.admission_type, (typeCounts.get(r.admission_type) || 0) + 1);
-  }
-  const admissionTypeMix = Array.from(typeCounts.entries())
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value);
-
-  // Peak-load days
-  const peakDaysSorted = [...dailySeries].sort((a, b) =>
-    b.occupiedBeds !== a.occupiedBeds ? b.occupiedBeds - a.occupiedBeds : a.date.localeCompare(b.date)
-  );
-  const peakLoadDaysCount = dailySeries.filter((d) => d.dailyBorPct >= 85.0).length;
 
   return {
-    kpis: {
-      totalAdmissions,
-      totalDischarges,
-      currentlyAdmitted,
-      sameDayDischarges,
-      alos,
-      occupiedBedDays,
-      availableBedDays,
-      borPct,
-      operationalBedsCount,
-      maintenanceBedsCount: maintenanceBeds.length,
-      occupiedBedsSnapshot,
-      availableBedsSnapshot,
-      snapshotBorPct,
-      peakLoadDaysCount,
-      topPeakDay: peakDaysSorted[0] || null,
+    regions: Array.from(regions).sort(),
+    categories: Array.from(categories).sort(),
+    segments: Array.from(segments).sort(),
+    years: Array.from(years).sort(),
+    months: Array.from(months).sort(),
+    deliveryModes: Array.from(deliveryModes).sort(),
+  };
+}
+
+export function computeFilteredRetailAnalytics(factRows, filters) {
+  const filtered = factRows.filter((row) => {
+    if (filters.region !== 'ALL' && row.Region !== filters.region) return false;
+    if (filters.category !== 'ALL' && row.Product_Category !== filters.category) return false;
+    if (filters.segment !== 'ALL' && row.Customer_Segment !== filters.segment) return false;
+    if (filters.year !== 'ALL' && String(row.Order_Year) !== filters.year) return false;
+    if (filters.deliveryMode !== 'ALL' && row.Delivery_Mode !== filters.deliveryMode) return false;
+    return true;
+  });
+
+  const customerSet = new Set();
+  let totalUnits = 0;
+  let totalGrossSales = 0;
+  let totalDiscountAmt = 0;
+  let totalNetSales = 0;
+  let totalCost = 0;
+  let totalProfit = 0;
+  let returnedCount = 0;
+  let pendingDeliveries = 0;
+  let delivDaysSum = 0;
+  let delivCount = 0;
+  let ratingSum = 0;
+
+  const monthlyMap = new Map();
+  const categoryMap = new Map();
+  const regionMap = new Map();
+  const productMap = new Map();
+  const segmentMap = new Map();
+  const paymentMap = new Map();
+
+  for (const r of filtered) {
+    const qty = Number(r.Quantity || 0);
+    const gross = Number(r.Gross_Sales || 0);
+    const discAmt = Number(r.Discount_Amount || 0);
+    const net = Number(r.Sales || 0);
+    const cost = Number(r.Cost || 0);
+    const profit = Number(r.Profit || 0);
+    const rating = Number(r.Customer_Rating || 0);
+
+    if (r.Customer_ID) customerSet.add(r.Customer_ID);
+    totalUnits += qty;
+    totalGrossSales += gross;
+    totalDiscountAmt += discAmt;
+    totalNetSales += net;
+    totalCost += cost;
+    totalProfit += profit;
+    ratingSum += rating;
+
+    if (r.Returned === 'Yes') returnedCount += 1;
+    if (!r.Delivery_Date) {
+      pendingDeliveries += 1;
+    } else if (r.Delivery_Days !== '' && r.Delivery_Days !== null && r.Delivery_Days !== undefined) {
+      delivDaysSum += Number(r.Delivery_Days);
+      delivCount += 1;
+    }
+
+    // Monthly
+    const ym = r.Year_Month;
+    if (!monthlyMap.has(ym)) {
+      monthlyMap.set(ym, { yearMonth: ym, orders: 0, units: 0, netSales: 0, profit: 0 });
+    }
+    const m = monthlyMap.get(ym);
+    m.orders += 1;
+    m.units += qty;
+    m.netSales += net;
+    m.profit += profit;
+
+    // Category
+    const cat = r.Product_Category;
+    if (!categoryMap.has(cat)) {
+      categoryMap.set(cat, { category: cat, orders: 0, units: 0, netSales: 0, profit: 0, grossSales: 0 });
+    }
+    const c = categoryMap.get(cat);
+    c.orders += 1;
+    c.units += qty;
+    c.grossSales += gross;
+    c.netSales += net;
+    c.profit += profit;
+
+    // Region
+    const reg = r.Region;
+    if (!regionMap.has(reg)) {
+      regionMap.set(reg, { region: reg, orders: 0, netSales: 0, profit: 0, returned: 0 });
+    }
+    const g = regionMap.get(reg);
+    g.orders += 1;
+    g.netSales += net;
+    g.profit += profit;
+    if (r.Returned === 'Yes') g.returned += 1;
+
+    // Product
+    const prodKey = `${r.Product}|||${r.Product_Category}`;
+    if (!productMap.has(prodKey)) {
+      productMap.set(prodKey, {
+        product: r.Product,
+        category: r.Product_Category,
+        orders: 0,
+        units: 0,
+        netSales: 0,
+        profit: 0,
+      });
+    }
+    const p = productMap.get(prodKey);
+    p.orders += 1;
+    p.units += qty;
+    p.netSales += net;
+    p.profit += profit;
+
+    // Segment
+    const seg = r.Customer_Segment;
+    if (!segmentMap.has(seg)) {
+      segmentMap.set(seg, { segment: seg, orders: 0, netSales: 0, profit: 0 });
+    }
+    const s = segmentMap.get(seg);
+    s.orders += 1;
+    s.netSales += net;
+    s.profit += profit;
+
+    // Payment Method
+    const pay = r.Payment_Method;
+    if (!paymentMap.has(pay)) {
+      paymentMap.set(pay, { method: pay, orders: 0, netSales: 0 });
+    }
+    const pm = paymentMap.get(pay);
+    pm.orders += 1;
+    pm.netSales += net;
+  }
+
+  const totalTxns = filtered.length;
+  const profitMarginPct = totalNetSales > 0 ? (totalProfit * 100.0) / totalNetSales : 0;
+  const aov = totalTxns > 0 ? totalNetSales / totalTxns : 0;
+  const returnRatePct = totalTxns > 0 ? (returnedCount * 100.0) / totalTxns : 0;
+  const avgDeliveryDays = delivCount > 0 ? delivDaysSum / delivCount : 0;
+  const avgRating = totalTxns > 0 ? ratingSum / totalTxns : 0;
+
+  const monthlySeries = Array.from(monthlyMap.values())
+    .sort((a, b) => a.yearMonth.localeCompare(b.yearMonth))
+    .map((m) => ({
+      ...m,
+      netSalesM: Number((m.netSales / 1e6).toFixed(2)),
+      profitM: Number((m.profit / 1e6).toFixed(2)),
+    }));
+
+  const categoryRows = Array.from(categoryMap.values())
+    .map((c) => ({
+      ...c,
+      netSalesM: Number((c.netSales / 1e6).toFixed(2)),
+      profitM: Number((c.profit / 1e6).toFixed(2)),
+      marginPct: c.netSales > 0 ? Number(((c.profit * 100.0) / c.netSales).toFixed(2)) : 0,
+      sharePct: totalNetSales > 0 ? Number(((c.netSales * 100.0) / totalNetSales).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.netSales - a.netSales);
+
+  const regionalRows = Array.from(regionMap.values())
+    .map((r) => ({
+      ...r,
+      netSalesM: Number((r.netSales / 1e6).toFixed(2)),
+      profitM: Number((r.profit / 1e6).toFixed(2)),
+      sharePct: totalNetSales > 0 ? Number(((r.netSales * 100.0) / totalNetSales).toFixed(1)) : 0,
+      returnRatePct: r.orders > 0 ? Number(((r.returned * 100.0) / r.orders).toFixed(2)) : 0,
+    }))
+    .sort((a, b) => b.netSales - a.netSales);
+
+  const topProducts = Array.from(productMap.values())
+    .map((p) => ({
+      ...p,
+      netSalesM: Number((p.netSales / 1e6).toFixed(2)),
+      marginPct: p.netSales > 0 ? Number(((p.profit * 100.0) / p.netSales).toFixed(2)) : 0,
+    }))
+    .sort((a, b) => b.netSales - a.netSales)
+    .slice(0, 10);
+
+  const segmentRows = Array.from(segmentMap.values())
+    .map((s) => ({
+      ...s,
+      sharePct: totalNetSales > 0 ? Number(((s.netSales * 100.0) / totalNetSales).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.netSales - a.netSales);
+
+  const paymentRows = Array.from(paymentMap.values())
+    .map((p) => ({
+      ...p,
+      sharePct: totalTxns > 0 ? Number(((p.orders * 100.0) / totalTxns).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => b.orders - a.orders);
+
+  return {
+    summary: {
+      totalTxns,
+      distinctCustomers: customerSet.size,
+      totalUnits,
+      totalGrossSales,
+      totalDiscountAmt,
+      totalNetSales,
+      totalCost,
+      totalProfit,
+      profitMarginPct: Number(profitMarginPct.toFixed(2)),
+      aov: Number(aov.toFixed(2)),
+      returnRatePct: Number(returnRatePct.toFixed(2)),
+      pendingDeliveries,
+      avgDeliveryDays: Number(avgDeliveryDays.toFixed(2)),
+      avgRating: Number(avgRating.toFixed(2)),
     },
-    departmentStats,
     monthlySeries,
-    dailySeries,
-    peakDaysTop: peakDaysSorted.slice(0, 15),
-    admissionTypeMix,
-    filteredSample: periodAdmissions.slice(0, 100),
+    categoryRows,
+    regionalRows,
+    topProducts,
+    segmentRows,
+    paymentRows,
+    recentOrders: filtered.slice(0, 12),
   };
 }

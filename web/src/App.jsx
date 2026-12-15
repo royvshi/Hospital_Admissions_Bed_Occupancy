@@ -9,12 +9,30 @@ import ValidationPage from './pages/ValidationPage';
 import { fetchCsv, fetchJson } from './utils/csvParser';
 
 const PAGE_TITLES = {
-  overview: ['Hospital Admissions & Bed Occupancy Dashboard', 'Project No. 14 | Executive Overview, Problem Definition & Business Answers'],
-  dashboard: ['Interactive Bed Occupancy & Admissions Dashboard', 'Live Department, Month, Admission Type, and Patient Category Filtering'],
-  data: ['Data Audit, Cleaning & Manual Verification', 'Public Dataset Gap Analysis, 23 Quality Rules & 20-Patient Manual Check'],
-  sql: ['Oracle SQL Star Schema & Analytical Queries', 'ER/Star Architecture Diagrams and 7 Reconciled SQL Query Results'],
-  bi: ['Power BI DAX, Excel Reconciliation & Python Charts', 'Publication-Ready Charts, Copyable DAX Measures & Formula Cross-Checks'],
-  validation: ['Automated Test Suite & P20 Submission Review', '13-Point Pipeline Validation and Strict Readiness Audit'],
+  overview: [
+    'Retail Customer Sales Dashboard',
+    'Executive Overview, Business Questions & Customer Revenue Strategy | Royal Vshishtha',
+  ],
+  dashboard: [
+    'Interactive Retail Customer Sales Dashboard',
+    'Live Filtering by Region, Product Category, Customer Segment, Year & Delivery Mode (USD)',
+  ],
+  data: [
+    'Data Hygiene, Cleaning & Reconciliation Audit',
+    'Raw 7,084 Records -> 6,985 Valid Star Schema Orders + 99 Quarantined Outliers',
+  ],
+  sql: [
+    'Oracle SQL Star Schema & Analytical Queries',
+    'ER & Dimensional Star Architecture + 7 Reconciled Analytical Query Views',
+  ],
+  bi: [
+    'Power BI DAX, Excel Reconciliation & Python Charts',
+    'Publication-Grade Matplotlib Visuals, DAX Measures & Spreadsheet Cross-Checks',
+  ],
+  validation: [
+    'Automated Pipeline Testing & Quality Assurance',
+    '10-Point Python Pytest Audit Confirming Financial & Relational Parity',
+  ],
 };
 
 export default function App() {
@@ -30,52 +48,49 @@ export default function App() {
       try {
         const [
           kpisRes,
-          departments,
-          beds,
-          patients,
+          customers,
+          products,
+          locations,
           dimDate,
-          admissions,
+          factSales,
           dqReport,
-          overlapAudit,
-          manualVerify,
+          quarantined,
           testResults,
           q1, q2, q3, q4, q5, q6, q7,
         ] = await Promise.all([
           fetchJson('/data/kpis.json'),
-          fetchCsv('/data/departments_clean.csv'),
-          fetchCsv('/data/beds_clean.csv'),
-          fetchCsv('/data/patients_clean.csv'),
+          fetchCsv('/data/dim_customers.csv'),
+          fetchCsv('/data/dim_products.csv'),
+          fetchCsv('/data/dim_locations.csv'),
           fetchCsv('/data/dim_date.csv'),
-          fetchCsv('/data/admissions_clean.csv'),
+          fetchCsv('/data/fact_retail_sales.csv'),
           fetchCsv('/data/data_quality_report.csv'),
-          fetchCsv('/data/overlap_audit.csv'),
-          fetchCsv('/data/manual_los_verification_20_patients.csv'),
+          fetchCsv('/data/quarantined_retail_records.csv'),
           fetchCsv('/data/test_results.csv'),
-          fetchCsv('/data/sql_results/q1_total_admissions.csv'),
-          fetchCsv('/data/sql_results/q2_average_length_of_stay.csv'),
-          fetchCsv('/data/sql_results/q3_department_bed_occupancy.csv'),
-          fetchCsv('/data/sql_results/q4_monthly_admissions_discharges.csv'),
-          fetchCsv('/data/sql_results/q5_daily_occupancy_peak_load.csv'),
-          fetchCsv('/data/sql_results/q6_current_patients_bed_availability.csv'),
-          fetchCsv('/data/sql_results/q7_mom_changes_lag.csv'),
+          fetchCsv('/data/sql_results/q1_kpi_summary.csv'),
+          fetchCsv('/data/sql_results/q2_top_products.csv'),
+          fetchCsv('/data/sql_results/q3_monthly_sales_mom.csv'),
+          fetchCsv('/data/sql_results/q4_regional_performance.csv'),
+          fetchCsv('/data/sql_results/q5_category_performance.csv'),
+          fetchCsv('/data/sql_results/q6_segment_age_cohort.csv'),
+          fetchCsv('/data/sql_results/q7_delivery_and_returns.csv'),
         ]);
 
         if (!cancelled) {
           setBundle({
             kpis: kpisRes,
-            dataset: { departments, beds, patients, dimDate, admissions },
+            dataset: { customers, products, locations, dimDate, factSales },
             dqReport,
-            overlapAudit,
-            manualVerify,
+            quarantined,
             testResults,
             sqlResults: {
-              'q1_total_admissions.csv': q1,
-              'q2_average_length_of_stay.csv': q2,
-              'q3_department_bed_occupancy.csv': q3,
-              'q4_monthly_admissions_discharges.csv': q4,
-              'q5_daily_occupancy_peak_load.csv': q5,
-              'q6_current_patients_bed_availability.csv': q6,
-              'q7_mom_changes_lag.csv': q7,
+              'q1_kpi_summary.csv': q1,
+              'q2_top_products.csv': q2,
+              'q3_monthly_sales_mom.csv': q3,
+              'q4_regional_performance.csv': q4,
+              'q5_category_performance.csv': q5,
+              'q6_segment_age_cohort.csv': q6,
+              'q7_delivery_and_returns.csv': q7,
             },
           });
           setLoading(false);
@@ -94,14 +109,14 @@ export default function App() {
     };
   }, []);
 
-  const [title, subtitle] = PAGE_TITLES[activePage] || PAGE_TITLES.overview;
+  const [title, subtitle] = PAGE_TITLES[activePage] || PAGE_TITLES.dashboard;
 
   return (
     <div className="app-shell">
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
-        summaryKpis={bundle?.kpis?.summary_kpis}
+        summaryKpis={bundle?.kpis?.kpis}
       />
 
       <div className="main-area">
@@ -111,8 +126,8 @@ export default function App() {
             <p>{subtitle}</p>
           </div>
           <div className="status-pills">
-            <span className="pill pill-amber">Synthetic Data (Seed 42)</span>
-            <span className="pill pill-teal">CY 2025 (365 Days)</span>
+            <span className="pill pill-blue">Jan 2023 - Dec 2024 (24 Mos)</span>
+            <span className="pill pill-teal">Currency: USD ($)</span>
             {bundle && (
               <span className="pill pill-green">
                 Tests: {bundle.testResults.filter((t) => t.status === 'PASS').length}/{bundle.testResults.length} PASS
@@ -124,7 +139,7 @@ export default function App() {
         <main className="page-content">
           {loading && (
             <div className="card">
-              <p style={{ margin: 0 }}>Loading verified CY 2025 hospital analytics dataset...</p>
+              <p style={{ margin: 0 }}>Loading verified Retail Customer Sales dataset...</p>
             </div>
           )}
           {error && (
@@ -138,13 +153,13 @@ export default function App() {
                 <OverviewPage kpis={bundle.kpis} onNavigate={setActivePage} />
               )}
               {activePage === 'dashboard' && (
-                <DashboardPage dataset={bundle.dataset} />
+                <DashboardPage factSales={bundle.dataset.factSales} />
               )}
               {activePage === 'data' && (
                 <DataQualityPage
                   dqReport={bundle.dqReport}
-                  overlapAudit={bundle.overlapAudit}
-                  manualVerify={bundle.manualVerify}
+                  quarantined={bundle.quarantined}
+                  reconciliation={bundle.kpis.data_reconciliation}
                 />
               )}
               {activePage === 'sql' && (
