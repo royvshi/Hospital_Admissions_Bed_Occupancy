@@ -183,6 +183,7 @@ Hospital_Admissions_Bed_Occupancy/
 ## 13. Dashboard Instructions
 * **React Web Application (`web/`):** Run `cd web && npm install && npm run dev` and open `http://localhost:5173` for the full multi-page dashboard & project portal (`Overview`, `Live KPI Dashboard`, `Data & Quality Audit`, `SQL & Star Schema`, `Power BI/Excel/Python`, `Validation & P20 Review`).
 * **Streamlit Local & Cloud Deployment (`app/streamlit_app.py`, `.streamlit/config.toml`):**
+  * **Live Deployed App:** https://hospitaladmissionsbedoccupancy-bbdrbn5yuqgum3z4sanp76.streamlit.app/
   * **Run Locally:** Launch `.\.venv\Scripts\streamlit.exe run app\streamlit_app.py` and open `http://localhost:8501/`.
   * **Deploy on Streamlit Community Cloud (`share.streamlit.io`):**
     1. Push this repository to GitHub (`git push -u origin main`).
@@ -221,8 +222,9 @@ This project used an AI coding assistant to help draft documentation, structure 
 
 ---
 
-## 18. GitHub Repository Link
-https://github.com/royvshi/Hospital_Admissions_Bed_Occupancy
+## 18. GitHub Repository & Live Dashboard Links
+* **GitHub Repository:** https://github.com/royvshi/Hospital_Admissions_Bed_Occupancy
+* **Live Streamlit Dashboard:** https://hospitaladmissionsbedoccupancy-bbdrbn5yuqgum3z4sanp76.streamlit.app/
 
 ---
 
