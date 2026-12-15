@@ -110,7 +110,7 @@ export default function DataQualityPage({ dqReport, quarantined, reconciliation 
                   <td>{q.Product}</td>
                   <td className="num">{formatUsd(q.Sales)}</td>
                   <td>
-                    <span className="pill pill-red">{q.Quarantine_Reason}</span>
+                    <span className="pill pill-red">{q.quarantine_reason || q.Quarantine_Reason}</span>
                   </td>
                 </tr>
               ))}

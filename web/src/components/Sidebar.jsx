@@ -27,8 +27,8 @@ export default function Sidebar({ activePage, onNavigate, summaryKpis }) {
           <ShoppingBag size={20} />
         </div>
         <div>
-          <div className="brand-title">Retail Sales BI</div>
-          <div className="brand-sub">Royal Vshishtha | 2500321530161</div>
+          <div className="brand-title">Hospital Analytics</div>
+          <div className="brand-sub">Project #14 | Royal Vshishtha</div>
         </div>
       </div>
 
@@ -51,7 +51,7 @@ export default function Sidebar({ activePage, onNavigate, summaryKpis }) {
       </nav>
 
       <div className="sidebar-footer">
-        <strong>Verified Retail Baseline (USD)</strong>
+        <strong>Verified Project #14 Baseline</strong>
         {summaryKpis ? (
           <div>
             <div>Orders: {Number(summaryKpis.total_transactions).toLocaleString()} Clean</div>

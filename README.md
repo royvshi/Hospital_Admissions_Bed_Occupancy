@@ -1,8 +1,8 @@
-# Retail Customer Sales Dashboard
+# Project No. 14: Hospital Admissions and Bed Occupancy Dashboard
 
-End-to-end **Retail Customer Sales & Profitability Analytics** solution built by **Royal Vshishtha** (Roll No: `2500321530161`, 2nd-Year B.Tech Data Analytics, **HCLTech Career Shaper**).
+End-to-end **Project No. 14 Analytics & Business Intelligence** solution built by **Royal Vshishtha** (Roll No: `2500321530161`, 2nd-Year B.Tech Data Analytics, **HCLTech Career Shaper**), updated cleanly to process your active transactional CSV dataset (`retail_customer_sales_dataset.csv`).
 
-Transforms raw multi-format retail transactional data (`7,084` records across `24` columns) into a clean Star Schema data warehouse, reconciled Oracle SQL views, Python Matplotlib visualizations, automated Pytest verification, dual academic PDF reports, and an interactive React + Streamlit web portal.
+Transforms raw multi-format transactional data (`7,084` records across `24` columns) into a clean Star Schema data warehouse, reconciled Oracle SQL views, Python Matplotlib visualizations, automated Pytest verification, dual academic PDF reports (`Project_14_Executive_Report.pdf` & `Dataset_Proof_and_Metadata_Report.pdf`), and an interactive React + Streamlit web portal.
 
 ---
 
@@ -44,7 +44,7 @@ Hospital_Admissions_Bed_Occupancy/
 ├── docs/
 │   ├── ER_Diagram.png                # Relational Entity-Relationship diagram
 │   ├── Star_Schema.png               # Dimensional BI Star Schema diagram
-│   ├── Retail_Customer_Sales_Executive_Report.pdf
+│   ├── Project_14_Executive_Report.pdf
 │   └── Dataset_Proof_and_Metadata_Report.pdf
 ├── reports/
 │   ├── charts/                       # 4 Matplotlib PNG visuals (Monthly, Region, SKUs, Category)

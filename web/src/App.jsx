@@ -10,28 +10,28 @@ import { fetchCsv, fetchJson } from './utils/csvParser';
 
 const PAGE_TITLES = {
   overview: [
-    'Retail Customer Sales Dashboard',
-    'Executive Overview, Business Questions & Customer Revenue Strategy | Royal Vshishtha',
+    'Hospital Admissions & Bed Occupancy Dashboard',
+    'Project No. 14 | Royal Vshishtha (2500321530161) | Active Dataset: retail_customer_sales_dataset.csv',
   ],
   dashboard: [
-    'Interactive Retail Customer Sales Dashboard',
-    'Live Filtering by Region, Product Category, Customer Segment, Year & Delivery Mode (USD)',
+    'Hospital Admissions & Bed Occupancy Dashboard — Live Analytics',
+    'Project No. 14 | Interactive Region, Product Category, Segment, Year & Delivery Mode Slicers (USD)',
   ],
   data: [
     'Data Hygiene, Cleaning & Reconciliation Audit',
-    'Raw 7,084 Records -> 6,985 Valid Star Schema Orders + 99 Quarantined Outliers',
+    'Project No. 14 | 7,084 Raw Records -> 6,985 Valid Star Schema Rows + 99 Quarantined Outliers',
   ],
   sql: [
     'Oracle SQL Star Schema & Analytical Queries',
-    'ER & Dimensional Star Architecture + 7 Reconciled Analytical Query Views',
+    'Project No. 14 | ER & Dimensional Star Architecture + 7 Reconciled SQL Query Views',
   ],
   bi: [
     'Power BI DAX, Excel Reconciliation & Python Charts',
-    'Publication-Grade Matplotlib Visuals, DAX Measures & Spreadsheet Cross-Checks',
+    'Project No. 14 | Publication-Grade Matplotlib Visuals, DAX Measures & Spreadsheet Cross-Checks',
   ],
   validation: [
     'Automated Pipeline Testing & Quality Assurance',
-    '10-Point Python Pytest Audit Confirming Financial & Relational Parity',
+    'Project No. 14 | 10-Point Python Pytest Audit Confirming Financial & Relational Parity',
   ],
 };
 

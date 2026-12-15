@@ -27,7 +27,7 @@ CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
 BUNDLE_PATH = Path(__file__).resolve().parent / "streamlit_bundle.html"
 
 st.set_page_config(
-    page_title="Retail Customer Sales Dashboard | Royal Vshishtha",
+    page_title="Hospital Admissions & Bed Occupancy Dashboard | Project #14",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -71,8 +71,8 @@ def render_native_view() -> None:
             }
         </style>
         <div class="main-header">
-            <h1>Retail Customer Sales Dashboard (USD)</h1>
-            <p>Interactive Multi-Region Sales, Profit & Delivery SLA Analytics | Royal Vshishtha (2500321530161)</p>
+            <h1>Hospital Admissions &amp; Bed Occupancy Dashboard (Project No. 14)</h1>
+            <p>Active Dataset: retail_customer_sales_dataset.csv (USD) | Candidate: Royal Vshishtha (Roll No: 2500321530161)</p>
         </div>
         """,
         unsafe_allow_html=True,

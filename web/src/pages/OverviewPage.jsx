@@ -42,7 +42,7 @@ export default function OverviewPage({ kpis, onNavigate }) {
       <div className="notice-banner">
         <PackageCheck size={18} />
         <div>
-          <strong>Retail Customer Sales Dataset Overview:</strong> Reconciled {rec.raw_rows.toLocaleString()} raw multi-format CSV records into {rec.clean_rows.toLocaleString()} valid Star Schema orders ({rec.quarantined_rows} quarantined; {rec.pending_deliveries} open pending shipments preserved). Prepared by <strong>Royal Vshishtha (Roll No: 2500321530161)</strong>, HCLTech Career Shaper.
+          <strong>Project No. 14 (Hospital Admissions &amp; Bed Occupancy Dashboard) — Active Dataset: retail_customer_sales_dataset.csv:</strong> Reconciled {rec.raw_rows.toLocaleString()} raw multi-format CSV records into {rec.clean_rows.toLocaleString()} valid Star Schema records ({rec.quarantined_rows} quarantined; {rec.pending_deliveries} pending deliveries retained). Candidate: <strong>Royal Vshishtha (Roll No: 2500321530161)</strong> | HCLTech Career Shaper.
         </div>
       </div>
 
