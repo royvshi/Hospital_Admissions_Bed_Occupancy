@@ -35,12 +35,15 @@ st.set_page_config(
 
 
 @st.cache_data
-def load_web_bundle() -> str:
+def load_web_bundle(mtime_ns: int, size_bytes: int) -> str:
+    """Read self-contained React+Vite bundle, keyed by file mtime/size for instant cache invalidation."""
+    _ = (mtime_ns, size_bytes)
     return BUNDLE_PATH.read_text(encoding="utf-8")
 
 
 @st.cache_data
-def load_retail_fact() -> pd.DataFrame:
+def load_retail_fact(mtime_ns: int, size_bytes: int) -> pd.DataFrame:
+    _ = (mtime_ns, size_bytes)
     fact_path = CLEAN_DIR / "fact_retail_sales.csv"
     if not fact_path.exists():
         raise FileNotFoundError(
@@ -79,7 +82,12 @@ def render_native_view() -> None:
     )
 
     try:
-        df = load_retail_fact()
+        fact_path = CLEAN_DIR / "fact_retail_sales.csv"
+        fact_stat = fact_path.stat() if fact_path.exists() else None
+        df = load_retail_fact(
+            fact_stat.st_mtime_ns if fact_stat else 0,
+            fact_stat.st_size if fact_stat else 0,
+        )
     except FileNotFoundError as exc:
         st.error(str(exc))
         st.stop()
@@ -200,7 +208,12 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
-        components.html(load_web_bundle(), height=980, scrolling=True)
+        stat = BUNDLE_PATH.stat()
+        bundle_html = load_web_bundle(stat.st_mtime_ns, stat.st_size)
+        if hasattr(st, "iframe"):
+            st.iframe(bundle_html, width="stretch", height=980)
+        else:
+            components.html(bundle_html, height=980, scrolling=True)
         return
 
     render_native_view()
