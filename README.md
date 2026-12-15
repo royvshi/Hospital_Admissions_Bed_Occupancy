@@ -222,7 +222,7 @@ This project used an AI coding assistant to help draft documentation, structure 
 ---
 
 ## 18. GitHub Repository Link
-`[Placeholder — Push project to GitHub and insert repository URL here]`
+https://github.com/royvshi/Hospital_Admissions_Bed_Occupancy
 
 ---
 
