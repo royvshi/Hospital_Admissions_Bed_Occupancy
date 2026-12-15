@@ -22,10 +22,12 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
 REPORTS_DIR = PROJECT_ROOT / "reports"
+BUNDLE_PATH = Path(__file__).resolve().parent / "streamlit_bundle.html"
 REPORT_END = date(2025, 12, 31)
 
 
@@ -33,8 +35,13 @@ st.set_page_config(
     page_title="Hospital Admissions & Bed Occupancy Dashboard",
     page_icon="🏥",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
+
+
+@st.cache_data
+def load_web_bundle() -> str:
+    return BUNDLE_PATH.read_text(encoding="utf-8")
 
 st.markdown(
     """
@@ -146,6 +153,29 @@ def expand_daily_occupancy(
 
 
 def main() -> None:
+    st.sidebar.markdown("### 🔀 Presentation Mode")
+    view_mode = st.sidebar.radio(
+        "Select View",
+        options=["Full Web Portal (React UI)", "Native Streamlit View (P11)"],
+        index=0,
+    )
+
+    if view_mode == "Full Web Portal (React UI)" and BUNDLE_PATH.exists():
+        st.markdown(
+            """
+            <style>
+                header[data-testid="stHeader"] { background: transparent; height: 2.2rem; }
+                .block-container { padding: 0 !important; max-width: 100% !important; }
+                section[data-testid="stMain"] > div { padding: 0 !important; }
+                iframe { border: none !important; display: block !important; width: 100% !important; }
+                #MainMenu, footer { visibility: hidden; }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        components.html(load_web_bundle(), height=980, scrolling=True)
+        return
+
     st.markdown(
         """
         <div class="main-header">

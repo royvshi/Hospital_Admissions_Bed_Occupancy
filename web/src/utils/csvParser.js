@@ -61,10 +61,25 @@ export function parseCsv(text) {
 }
 
 export async function fetchCsv(url) {
+  if (typeof window !== 'undefined' && window.__INLINE_DATA__ && window.__INLINE_DATA__[url] !== undefined) {
+    return parseCsv(window.__INLINE_DATA__[url]);
+  }
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
   }
   const text = await res.text();
   return parseCsv(text);
+}
+
+export async function fetchJson(url) {
+  if (typeof window !== 'undefined' && window.__INLINE_DATA__ && window.__INLINE_DATA__[url] !== undefined) {
+    const raw = window.__INLINE_DATA__[url];
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  }
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+  }
+  return res.json();
 }

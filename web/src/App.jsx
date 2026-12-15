@@ -6,7 +6,7 @@ import DataQualityPage from './pages/DataQualityPage';
 import SqlSchemaPage from './pages/SqlSchemaPage';
 import BiToolsPage from './pages/BiToolsPage';
 import ValidationPage from './pages/ValidationPage';
-import { fetchCsv } from './utils/csvParser';
+import { fetchCsv, fetchJson } from './utils/csvParser';
 
 const PAGE_TITLES = {
   overview: ['Hospital Admissions & Bed Occupancy Dashboard', 'Project No. 14 | Executive Overview, Problem Definition & Business Answers'],
@@ -41,10 +41,7 @@ export default function App() {
           testResults,
           q1, q2, q3, q4, q5, q6, q7,
         ] = await Promise.all([
-          fetch('/data/kpis.json').then((r) => {
-            if (!r.ok) throw new Error('Failed to load kpis.json');
-            return r.json();
-          }),
+          fetchJson('/data/kpis.json'),
           fetchCsv('/data/departments_clean.csv'),
           fetchCsv('/data/beds_clean.csv'),
           fetchCsv('/data/patients_clean.csv'),

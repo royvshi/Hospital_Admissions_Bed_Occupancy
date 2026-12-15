@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
+import { assetUrl } from '../utils/assets';
 
 const ORACLE_QUERIES_META = [
   {
@@ -164,7 +165,7 @@ export default function SqlSchemaPage({ sqlResults }) {
               <p className="card-subtitle">Normalized tables with PK, FK, and CHECK constraints</p>
             </div>
           </div>
-          <img src="/assets/ER_Diagram.png" alt="ER Diagram" className="img-frame" />
+          <img src={assetUrl('/assets/ER_Diagram.png')} alt="ER Diagram" className="img-frame" />
         </div>
 
         <div className="card">
@@ -174,7 +175,7 @@ export default function SqlSchemaPage({ sqlResults }) {
               <p className="card-subtitle">FACT_ADMISSIONS linked to 4 conformed dimensions</p>
             </div>
           </div>
-          <img src="/assets/Star_Schema.png" alt="Star Schema" className="img-frame" />
+          <img src={assetUrl('/assets/Star_Schema.png')} alt="Star Schema" className="img-frame" />
         </div>
       </div>
 
