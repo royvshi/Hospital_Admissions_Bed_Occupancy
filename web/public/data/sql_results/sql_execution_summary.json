@@ -1,0 +1,22 @@
+{
+  "engine": "sqlite_local_verification_mirror",
+  "note": "Executed documented SQLite mirror because ORACLE_DSN/ORACLE_USER/ORACLE_PASSWORD were not configured.",
+  "db_path": "data\\reference\\hospital_verification.db",
+  "executed_at": "2026-12-15T10:35:45",
+  "row_counts": {
+    "dim_departments": 6,
+    "dim_beds": 82,
+    "dim_patients": 2500,
+    "dim_date": 365,
+    "fact_admissions": 6018
+  },
+  "outputs": [
+    "q1_total_admissions.csv",
+    "q2_average_length_of_stay.csv",
+    "q3_department_bed_occupancy.csv",
+    "q4_monthly_admissions_discharges.csv",
+    "q5_daily_occupancy_peak_load.csv",
+    "q6_current_patients_bed_availability.csv",
+    "q7_mom_changes_lag.csv"
+  ]
+}

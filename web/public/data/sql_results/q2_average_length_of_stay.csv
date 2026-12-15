@@ -1,0 +1,8 @@
+department_name,completed_admissions,same_day_discharges,avg_length_of_stay_days,min_los_days,max_los_days
+Intensive Care Unit,539,9,5.83,1,14
+Cardiology,495,15,4.87,1,14
+General Surgery,1028,69,4.03,1,14
+General Medicine,1524,57,3.95,1,14
+Pediatrics,760,64,2.85,1,14
+Emergency,1605,462,1.63,1,9
+ALL DEPARTMENTS,5951,676,3.45,1,14

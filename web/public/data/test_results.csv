@@ -1,0 +1,14 @@
+test_case,expected_result,actual_result,status,remarks
+1. No duplicate primary keys,0 duplicate PKs across all 5 cleaned tables,0 duplicate PKs found,PASS,"Checked department_id, bed_id, patient_id, date_key, and admission_id"
+2. No missing required fields,0 missing required fields across dimensions and fact table,0 missing required cells,PASS,Validated non-null required attributes (discharge_date & los_days legitimately nullable for open stays)
+3. Valid admission dates,0 invalid or out-of-range admission dates (2025-01-01..2025-12-31),0 invalid admission dates,PASS,Checked 6018 cleaned admission rows
+4. Valid discharge dates,0 invalid discharge dates or negative stays on discharged records,0 invalid discharge dates,PASS,Verified 5951 discharged records have discharge_date >= admission_date
+5. Same-day discharge handling,All same-day discharges flagged = 1 with los_days = 1 and bed_days = 1,"676 same-day discharges, 0 mismatches",PASS,Confirmed 1 bed-day healthcare convention for same-day stays
+6. Missing discharge date handling,All missing discharge dates classified as Admitted with NULL los_days and occ_end_date=2025-12-31,"67 open stays, 0 classification errors",PASS,Distinguished currently admitted patients from invalid records
+7. Overlapping patient & bed stays,0 overlaps in clean table; >=6 bed overlaps and >=4 patient overlaps caught in overlap_audit.csv,"clean_bed_ov=0, clean_pat_ov=0; audited=(6 bed, 4 pat)",PASS,Verified no physical bed or patient is double-counted after cleaning
+8. Valid foreign key relationships,0 orphan foreign keys across admissions and beds,0 FK violations,PASS,"Verified patient_id, department_id, and bed_id referential integrity"
+9. Valid bed and department relationships,All admissions use Active beds in matching departments with standardized names,0 bed-department or standardization violations,PASS,"Checked bed_status == 'Active', matching department_id, and canonical department_name"
+10. Python total equals SQL total,"Admissions=6018, Discharges=5951, Open=67, BedDays=20730","SQL Adm=6018, Disc=5951, Open=67, BedDays=20730 (MonthlySum=20730)",PASS,Cross-checked Python kpis.json against SQL queries q1 and q4
+11. Average length of stay is correct,Python ALOS=3.45 days matches SQL overall and all 6 departments,SQL ALOS=3.45 days; dept total diff=0.0000,PASS,Verified same-day=1 day rule and open-stay exclusion from ALOS denominator
+12. Bed occupancy calculation is correct,"BOR=73.76%, SumDailyOcc=20730 bed-days across Python & SQL","SQL BOR=73.76%, SumDailyOcc=20730, DeptDiff=0.0000",PASS,Verified exact identity SUM(daily occupied beds) == SUM(bed_days) and dept BOR parity
+13. Manual verification of 20 patients,20 / 20 sample patients pass manual date-arithmetic verification,20 / 20 passed,PASS,"Independently recomputed LOS & bed-days for 12 multi-day, 4 same-day, and 4 open stays"

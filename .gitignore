@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment / Credentials
+.env
+*.env
+config_local.py
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.xlsx
+~$*.docx
+
+# Local verification SQLite DB (generated)
+data/reference/*.db

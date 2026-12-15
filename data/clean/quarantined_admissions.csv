@@ -1,0 +1,51 @@
+admission_id,patient_id,department_id,department_name,bed_id,admission_date,discharge_date,admission_type,primary_diagnosis,discharge_outcome,quarantine_reason,admission_status,is_same_day_discharge,los_days,bed_days
+ADM-01804,PAT-1731,DEPT03,Intensive Care Unit,BED-ICU-001,2025-04-19,2025-04-30,Urgent,Multi-Organ Monitoring,Transferred,Exact duplicate admission row,,,,
+ADM-02136,PAT-2027,DEPT04,Emergency,BED-EMG-003,2025-05-13,2025-05-14,Emergency,Dehydration & Syncope,Recovered,Exact duplicate admission row,,,,
+ADM-04702,PAT-1890,DEPT04,Emergency,BED-EMG-007,2025-10-16,2025-10-18,Emergency,Acute Chest Pain Observation,Recovered,Exact duplicate admission row,,,,
+ADM-00799,PAT-1072,DEPT06,Cardiology,BED-CRD-003,2025-02-14,2025-02-15,Emergency,Acute Coronary Syndrome,Recovered,Exact duplicate admission row,,,,
+ADM-04394,PAT-1654,DEPT06,Cardiology,BED-CRD-001,2025-09-28,2025-10-05,Emergency,Acute Coronary Syndrome,Recovered,Exact duplicate admission row,,,,
+ADM-03595,PAT-0590,DEPT04,Emergency,BED-EMG-009,2025-08-13,2025-08-14,Emergency,Fracture Stabilization,Recovered,Exact duplicate admission row,,,,
+ADM-03453,PAT-1270,DEPT01,General Medicine,BED-MED-004,2025-08-05,2025-08-06,Emergency,Urinary Tract Infection,Recovered,Exact duplicate admission row,,,,
+ADM-01319,PAT-2146,DEPT01,General Medicine,BED-MED-013,2025-03-18,2025-03-26,Emergency,Urinary Tract Infection,Recovered,Exact duplicate admission row,,,,
+ADM-04325,PAT-1766,DEPT02,General Surgery,BED-SUR-010,2025-09-24,2025-09-26,Emergency,Inguinal Hernia Repair,Recovered,Exact duplicate admission row,,,,
+ADM-02902,PAT-1499,DEPT03,Intensive Care Unit,BED-ICU-004,2025-07-02,2025-07-04,Emergency,Status Epilepticus,Recovered,Exact duplicate admission row,,,,
+ADM-03068,PAT-0569,DEPT06,Cardiology,BED-CRD-009,2025-07-13,2025-07-14,Emergency,Congestive Heart Failure,Recovered,Exact duplicate admission row,,,,
+ADM-05487,PAT-0409,DEPT04,Emergency,BED-EMG-006,2025-12-02,2025-12-02,Emergency,Acute Chest Pain Observation,Recovered,Exact duplicate admission row,,,,
+,PAT-0022,DEPT02,General Surgery,BED-SUR-002,2025-06-14,2025-06-17,Elective,Hernia Repair,Recovered,Missing or malformed admission_id,,,,
+,PAT-0010,DEPT01,General Medicine,BED-MED-001,2025-03-10,2025-03-13,Emergency,Pneumonia,Recovered,Missing or malformed admission_id,,,,
+ADM-00006,PAT-1881,DEPT01,General Medicine,BED-MED-013,2025-01-01,2025-01-04,Elective,Community-Acquired Pneumonia,Deceased,Duplicate admission_id with conflicting attributes,,,,
+ADM-00026,PAT-1117,DEPT06,Cardiology,BED-CRD-002,2025-01-01,2025-01-09,Elective,Conflicting Entry Check,Recovered,Duplicate admission_id with conflicting attributes,,,,
+ADM-00076,PAT-0982,DEPT04,Emergency,BED-EMG-003,2025-01-04,2025-01-05,Emergency,Fracture Stabilization,Transferred,Duplicate admission_id with conflicting attributes,,,,
+ADM-99001,PAT-0030,DEPT01,General Medicine,BED-MED-002,,2025-04-04,Emergency,Fever,Recovered,Missing or invalid admission_date,,,,
+ADM-99002,PAT-0031,DEPT01,General Medicine,BED-MED-003,2025-02-30,2025-03-03,Urgent,UTI,Recovered,Missing or invalid admission_date,,,,
+ADM-99003,PAT-0032,DEPT04,Emergency,BED-EMG-001,INVALID_DT,2025-07-05,Emergency,Trauma,Recovered,Missing or invalid admission_date,,,,
+ADM-99004,PAT-0033,DEPT06,Cardiology,BED-CRD-001,2026-03-12,2026-03-16,Elective,Angina,Recovered,admission_date outside reporting period (2025),,,,
+ADM-99005,PAT-0034,DEPT01,General Medicine,BED-MED-004,2025-05-01,2025-04-31,Emergency,Pneumonia,Recovered,Invalid discharge_date format,,,,
+ADM-99006,PAT-0035,DEPT02,General Surgery,BED-SUR-004,2025-08-10,TBD,Elective,Appendicitis,Recovered,Invalid discharge_date format,,,,
+ADM-99007,PAT-0036,DEPT05,Pediatrics,BED-PED-004,2025-09-12,99/99/2025,Emergency,Viral Fever,Recovered,Invalid discharge_date format,,,,
+ADM-99008,PAT-0040,DEPT01,General Medicine,BED-MED-005,2025-04-15,2025-04-12,Emergency,Pneumonia,Recovered,Invalid date range: discharge_date < admission_date,,,,
+ADM-99009,PAT-0041,DEPT02,General Surgery,BED-SUR-005,2025-06-20,2025-06-18,Elective,Hernia,Recovered,Invalid date range: discharge_date < admission_date,,,,
+ADM-99010,PAT-0042,DEPT03,Intensive Care Unit,BED-ICU-005,2025-07-10,2025-07-08,Emergency,Sepsis,Transferred,Invalid date range: discharge_date < admission_date,,,,
+ADM-99011,PAT-0043,DEPT04,Emergency,BED-EMG-005,2025-10-05,2025-10-01,Emergency,Trauma,Recovered,Invalid date range: discharge_date < admission_date,,,,
+ADM-99012,PAT-0044,DEPT06,Cardiology,BED-CRD-005,2025-11-18,2025-11-15,Urgent,Arrhythmia,Recovered,Invalid date range: discharge_date < admission_date,,,,
+ADM-99013,PAT-9991,DEPT01,General Medicine,BED-MED-006,2025-03-01,2025-03-04,Emergency,Fever,Recovered,Orphan patient_id (missing in patients_clean),,,,
+ADM-99014,PAT-9992,DEPT02,General Surgery,BED-SUR-006,2025-05-01,2025-05-05,Elective,Appendicitis,Recovered,Orphan patient_id (missing in patients_clean),,,,
+ADM-99015,,DEPT04,Emergency,BED-EMG-006,2025-08-01,2025-08-02,Emergency,Asthma,Recovered,Orphan patient_id (missing in patients_clean),,,,
+ADM-99016,PAT-0050,DEPT01,General Medicine,BED-MED-999,2025-02-11,2025-02-14,Urgent,UTI,Recovered,Invalid department_id or bed_id,,,,
+ADM-99017,PAT-0051,DEPT03,Intensive Care Unit,BED-UNKNOWN,2025-09-10,2025-09-14,Emergency,Sepsis,Recovered,Invalid department_id or bed_id,,,,
+ADM-99018,PAT-0052,DEPT06,Cardiology,,2025-10-10,2025-10-13,Urgent,Angina,Recovered,Invalid department_id or bed_id,,,,
+ADM-99019,PAT-0053,DEPT01,General Medicine,BED-MED-022,2025-04-02,2025-04-05,Emergency,Pneumonia,Recovered,Assigned to non-operational bed (Maintenance),,,,
+ADM-99020,PAT-0054,DEPT03,Intensive Care Unit,BED-ICU-012,2025-07-02,2025-07-06,Emergency,Sepsis,Recovered,Assigned to non-operational bed (Maintenance),,,,
+ADM-99021,PAT-0055,DEPT01,General Medicine,BED-ICU-001,2025-03-22,2025-03-25,Urgent,COPD,Recovered,"Bed-department mismatch: bed BED-ICU-001 belongs to DEPT03, not DEPT01",,,,
+ADM-99022,PAT-0056,DEPT06,Cardiology,BED-MED-001,2025-06-22,2025-06-25,Elective,Angina,Recovered,"Bed-department mismatch: bed BED-MED-001 belongs to DEPT01, not DEPT06",,,,
+ADM-99023,PAT-0057,DEPT02,General Surgery,BED-PED-001,2025-11-02,2025-11-06,Elective,Hernia,Recovered,"Bed-department mismatch: bed BED-PED-001 belongs to DEPT05, not DEPT02",,,,
+ADM-99101,PAT-1318,DEPT03,Intensive Care Unit,BED-ICU-011,2025-01-01,2025-01-03,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-ICU-011 with ADM-00011,Discharged,0.0,2.0,2.0
+ADM-99102,PAT-1318,DEPT01,General Medicine,BED-MED-002,2025-01-06,2025-01-08,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-MED-002 with ADM-00101,Discharged,0.0,2.0,2.0
+ADM-99103,PAT-1318,DEPT06,Cardiology,BED-CRD-006,2025-01-10,2025-01-12,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-CRD-006 with ADM-00190,Discharged,0.0,2.0,2.0
+ADM-99104,PAT-1318,DEPT05,Pediatrics,BED-PED-002,2025-01-16,2025-01-18,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-PED-002 with ADM-00300,Discharged,0.0,2.0,2.0
+ADM-99105,PAT-1318,DEPT02,General Surgery,BED-SUR-004,2025-01-24,2025-01-26,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-SUR-004 with ADM-00411,Discharged,0.0,2.0,2.0
+ADM-99106,PAT-1318,DEPT04,Emergency,BED-EMG-007,2025-01-30,2025-02-01,Emergency,Overlap Test Case - Bed Conflict,Recovered,Physical bed overlap on BED-EMG-007 with ADM-00527,Discharged,0.0,2.0,2.0
+ADM-99201,PAT-1541,DEPT04,Emergency,BED-EMG-005,2025-01-02,2025-01-03,Emergency,Overlap Test Case - Patient Conflict,Recovered,Overlapping patient stay for PAT-1541 with ADM-00041,Discharged,0.0,1.0,1.0
+ADM-99202,PAT-0696,DEPT02,General Surgery,BED-SUR-004,2025-01-08,2025-01-09,Emergency,Overlap Test Case - Patient Conflict,Recovered,Overlapping patient stay for PAT-0696 with ADM-00146,Discharged,0.0,1.0,1.0
+ADM-99203,PAT-0162,DEPT04,Emergency,BED-EMG-008,2025-01-14,2025-01-15,Emergency,Overlap Test Case - Patient Conflict,Recovered,Overlapping patient stay for PAT-0162 with ADM-00256,Discharged,0.0,1.0,1.0
+ADM-99204,PAT-2000,DEPT04,Emergency,BED-EMG-001,2025-01-21,2025-01-22,Emergency,Overlap Test Case - Patient Conflict,Recovered,Overlapping patient stay for PAT-2000 with ADM-00366,Discharged,0.0,1.0,1.0

@@ -1,0 +1,41 @@
+{
+  "name": "Hospital Admissions & Bed Occupancy Healthcare Theme",
+  "dataColors": [
+    "#1B365D",
+    "#0D5C63",
+    "#2563EB",
+    "#D97706",
+    "#DC2626",
+    "#059669",
+    "#64748B",
+    "#0284C7"
+  ],
+  "background": "#F4F7FB",
+  "foreground": "#0F172A",
+  "tableAccent": "#1B365D",
+  "good": "#059669",
+  "neutral": "#D97706",
+  "bad": "#DC2626",
+  "maximum": "#DC2626",
+  "center": "#D97706",
+  "minimum": "#2563EB",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 8
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+department_id,department_name,operational_beds,maintenance_beds,total_admissions,occupied_bed_days,available_bed_days,bed_occupancy_rate_pct
+DEPT03,Intensive Care Unit,11,1,550,3204,4015,79.8
+DEPT01,General Medicine,21,1,1542,6077,7665,79.28
+DEPT02,General Surgery,15,1,1042,4198,5475,76.68
+DEPT06,Cardiology,9,1,504,2445,3285,74.43
+DEPT04,Emergency,11,1,1611,2620,4015,65.26
+DEPT05,Pediatrics,10,0,769,2186,3650,59.89

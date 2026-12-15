@@ -1,0 +1,7 @@
+department_id,department_name,department_code,floor_wing
+DEPT01,General Medicine,MED,Floor 1 - East
+DEPT02,General Surgery,SUR,Floor 2 - East
+DEPT03,Intensive Care Unit,ICU,Floor 3 - Central
+DEPT04,Emergency,EMG,Ground Floor - North
+DEPT05,Pediatrics,PED,Floor 1 - West
+DEPT06,Cardiology,CRD,Floor 2 - West
