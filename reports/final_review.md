@@ -30,7 +30,7 @@
 | 17 | **Streamlit & React Web Apps (`app/streamlit_app.py`, `.streamlit/config.toml`, `web/`)** | **PASS** | Verified both Streamlit (`http://localhost:8501` + `AppTest`) and React + Vite (`http://localhost:5173` + browser check) with zero errors and exact KPI parity (`6,018`, `3.45 days`, `73.76%`, `10 / 77`). Streamlit Community Cloud config ready in `.streamlit/config.toml`. |
 | 18 | **Testing Scripts & Results (`tests/test_pipeline.py`, `reports/test_results.csv`)** | **PASS** | `pytest` and standalone runner execute all **13/13 checks = PASS**, including **20/20** manual LOS verification (`data/reference/manual_los_verification_20_patients.csv`). |
 | 19 | **Final Academic Report (`docs/Final_Project_Report.docx`, `docs/01_Synopsis.docx`, `docs/02_SRS.docx`, `docs/Work_Plan.xlsx`)** | **PASS** | Complete 20-section academic report with embedded ER/Star diagrams, 4 PNG charts, verified KPI/SQL/DQ/test tables, plus 1-page Synopsis, FR/NFR SRS, and 6-week Work Plan. Student/College fields use clear placeholders for personalization. |
-| 20 | **GitHub Repository** | **LOCAL COMMIT READY (Pending Remote Push)** | Local Git repository initialized and committed cleanly with `.gitignore`; pushing to a remote GitHub repository requires user GitHub credentials (`git remote add origin ... && git push -u origin main`). |
+| 20 | **GitHub Repository** | **PASS** | Pushed cleanly to public GitHub repository `https://github.com/royvshi/Hospital_Admissions_Bed_Occupancy` (`main` branch tracking `origin/main`, `.gitignore` verified). |
 | 21 | **Demo Video (`demo/DEMO_SCRIPT.md`, `demo/demo_video`)** | **SCRIPT READY (Pending Screen Recording)** | Complete scene-by-scene 3–4 minute walkthrough script created in `demo/DEMO_SCRIPT.md`; video recording into `demo/` must be captured by the user. |
 
 ---
@@ -60,15 +60,15 @@
    * *Required Action:* If your academic evaluation requires live Oracle execution screenshots, run `03_load_oracle.py --engine oracle` against Oracle 23ai Free / Oracle XE with `ORACLE_USER`, `ORACLE_PASSWORD`, and `ORACLE_DSN` set in `.env`, then verify `reports/sql_results/sql_execution_summary.json` shows `"engine": "oracle"`.
 3. **Personalization Placeholders in Academic Docs:**
    * *Required Action:* Replace `[Student Name]`, `[University / College Name]`, `[Roll Number]`, and `[Faculty Guide Name]` in `docs/01_Synopsis.docx` and `docs/Final_Project_Report.docx`, and insert your live GitHub & demo video URLs in `README.md`.
-4. **GitHub Push & Demo Video:**
-   * *Required Action:* Commit local files (`git add . && git commit -m "Initial Project 14 submission"`), push to GitHub, and save a 3–5 minute walkthrough recording in `demo/`.
+4. **Demo Video:**
+   * *Required Action:* Record a 3–5 minute walkthrough recording into `demo/` following `demo/DEMO_SCRIPT.md` and add the link to `README.md`.
 
 ---
 
 ## 4. Final Submission Readiness Verdict
 
 * **Technical & Analytical Pipeline Readiness:** **READY (13/13 automated checks PASS, 0.00 cross-tool KPI variance, 20/20 manual LOS verification PASS).**
-* **Overall Academic Submission Readiness:** **CONDITIONALLY READY — 4 manual user-environment deliverables remain** (`.pbix` assembly in Power BI Desktop, optional live Oracle DB run, GitHub remote push, and `demo/` video recording). Once those four user-side actions are completed, the project satisfies 100% of industry and academic rubric requirements.
+* **Overall Academic Submission Readiness:** **CONDITIONALLY READY — 3 manual user-environment deliverables remain** (`.pbix` assembly in Power BI Desktop, optional live Oracle DB run, and `demo/` video recording; GitHub repository is now live on `https://github.com/royvshi/Hospital_Admissions_Bed_Occupancy`). Once those remaining items are completed, the project satisfies 100% of industry and academic rubric requirements.
 
 ---
 
